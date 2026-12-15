@@ -1,4 +1,7 @@
 [tools]
+claude-code = "latest"
+conftest = "0.67.0"
 "github:trasta298/keifu" = "latest"
 node = "latest"
 pnpm = "latest"
+terraform = "latest"
