@@ -1,0 +1,6 @@
+[hotkeys]
+"Primary+Shift+Space" = "hints --action left_click"
+
+[hints]
+include_menubar_hints = true
+include_dock_hints = true
