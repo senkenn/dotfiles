@@ -29,7 +29,7 @@
         pkgs:
         nixpkgs.lib.packagesFromDirectoryRecursive {
           inherit (pkgs) callPackage;
-          directory = ./nix/pkgs;
+          directory = ./nix/own-packages;
         };
       overlay = final: _: ownPackages final;
       pkgsFor =

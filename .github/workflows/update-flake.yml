@@ -27,7 +27,7 @@ jobs:
           name: updated
           path: |
             flake.lock
-            nix/pkgs/
+            nix/own-packages/
 
   pull-request:
     needs: update
@@ -47,7 +47,7 @@ jobs:
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git switch -c update-flake
-          git add flake.lock nix/pkgs
+          git add flake.lock nix/own-packages
           git diff --cached --quiet && exit 0
           git commit -m "chore(nix): update flake.lock and release-pinned apps"
           git push --force origin update-flake

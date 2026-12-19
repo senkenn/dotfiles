@@ -15,7 +15,7 @@ for input in $(jq -r '.nodes.root.inputs | keys[]' flake.lock); do
   nix flake lock --override-input "$input" "github:$repo/$rev"
 done
 
-for file in nix/pkgs/*.nix; do
+for file in nix/own-packages/*.nix; do
   pkg=$(basename "$file" .nix)
   repo=$(grep -o 'github.com/[^/]*/[^/]*/releases' "$file" | cut -d/ -f2,3)
   version=$(gh api "repos/$repo/releases" \
