@@ -1,3 +1,5 @@
 font-size = 12
 keybind = super+enter=text:\x18\r
 keybind = shift+enter=text:\x1b\r
+# Without this, macOS falls back to BIZ UDMincho, whose punctuation sits high in the cell.
+font-codepoint-map = U+3000-U+30FF,U+3400-U+4DBF,U+4E00-U+9FFF,U+FF00-U+FFEF=Hiragino Sans
