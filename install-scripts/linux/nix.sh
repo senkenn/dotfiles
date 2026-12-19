@@ -18,8 +18,10 @@ if ! nix profile list --json | grep -qF 'github:senkenn/dotfiles'; then
 fi
 sudo apt install -y libnotify-bin
 
-units="$HOME/.nix-profile/share/systemd/user"
-systemctl --user link "$units/dotfiles-update.service"
-systemctl --user enable --now "$units/dotfiles-update.timer"
+# systemctl link refuses a unit file that is itself a symlink, as every file in a Nix profile is.
+mkdir -p "$HOME/.config/systemd/user"
+ln -sfn "$HOME/.nix-profile/share/systemd/user/dotfiles-update."{service,timer} "$HOME/.config/systemd/user/"
+systemctl --user daemon-reload
+systemctl --user enable --now dotfiles-update.timer
 
 echo "=== Nix installation complete ==="
