@@ -24,6 +24,11 @@ in
   nixpkgs.config.allowUnfreePredicate = import ./unfree.nix lib;
 
   system.stateVersion = 6;
+  # config/common/zsh/.zshrc loads them from /run/current-system/sw/share.
+  environment.pathsToLink = [
+    "/share/zinit"
+    "/share/zsh-prezto"
+  ];
   system.primaryUser = user;
   users.users.${user}.home = home;
 

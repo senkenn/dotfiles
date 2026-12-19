@@ -25,4 +25,6 @@ pkgs: with pkgs; [
   tree
   uv
   yt-dlp
+  zinit
+  zsh-prezto
 ]

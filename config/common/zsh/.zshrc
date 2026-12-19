@@ -1,8 +1,25 @@
 # シンボリックリンクを解決して、このファイルの実際のディレクトリを取得
 DOTFILES_ZSH_DIR="${${(%):-%x}:A:h}"
 
-# Where cargo install puts binaries; rustup itself comes from Nix.
-path+=("$HOME/.cargo/bin")
+if [[ "$OSTYPE" == darwin* ]]; then
+  nix_share=/run/current-system/sw/share
+else
+  nix_share="$HOME/.nix-profile/share"
+fi
+
+#--------------------------------------------------------------#
+##          Prezto, zinit                                     ##
+#--------------------------------------------------------------#
+source "$nix_share"/zsh-prezto/init.zsh
+
+source "$nix_share"/zinit/zinit.zsh
+autoload -Uz _zinit
+(( ${+_comps} )) && _comps[zinit]=_zinit
+zinit light-mode for \
+    zdharma-continuum/zinit-annex-as-monitor \
+    zdharma-continuum/zinit-annex-bin-gem-node \
+    zdharma-continuum/zinit-annex-patch-dl \
+    zdharma-continuum/zinit-annex-rust
 
 #--------------------------------------------------------------#
 ##          Aliases                                           ##
