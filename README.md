@@ -2,11 +2,9 @@
 
 ## Download
 
-Home Manager links the config files into this checkout, so it must be at `~/senkenn/dotfiles`.
-
 ```bash
-git clone git@github.com:senkenn/dotfiles.git ~/senkenn/dotfiles
-cd ~/senkenn/dotfiles
+git clone git@github.com:senkenn/dotfiles.git
+cd dotfiles
 ```
 
 ## Install
@@ -15,13 +13,14 @@ cd ~/senkenn/dotfiles
 ./install.sh
 ```
 
+Home Manager links the config files into the checkout that `install.sh` last ran from. After moving the checkout, run `install.sh` again.
+
 Home Manager owns `~/.zshrc`. Put lines for one machine only, such as secrets, in `~/.zshrc.local`, which `~/.zshrc` reads last.
 
 ## Install with Docker
 
 ```bash
-docker compose up -d && docker compose exec --user ubuntu -e USER=ubuntu -e XDG_RUNTIME_DIR=/run/user/1000 app \
-  bash -c 'mkdir -p ~/senkenn && cp -r /workspace ~/senkenn/dotfiles && ~/senkenn/dotfiles/install.sh'
+docker compose up -d && docker compose exec --user ubuntu -e USER=ubuntu -e XDG_RUNTIME_DIR=/run/user/1000 app ./install.sh
 ```
 
 ## Tests

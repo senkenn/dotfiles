@@ -7,11 +7,9 @@ case "$(uname -s)" in
   Darwin) os=macos ;;
   *) echo "Unsupported OS: $(uname -s)"; exit 1 ;;
 esac
-# Home Manager links the config files into this checkout.
-if [ "$dotfiles" != "$(realpath "$HOME/senkenn/dotfiles")" ]; then
-  echo "Clone this repository into ~/senkenn/dotfiles."
-  exit 1
-fi
+# Nix reads this path to link the config files into this checkout.
+mkdir -p "$HOME/.local/state/dotfiles"
+echo "$dotfiles" >"$HOME/.local/state/dotfiles/path"
 
 # 1. Nix, which installs every tool in nix/ and links the config files
 if [ "$os" = linux ]; then

@@ -6,8 +6,8 @@ if [ "${CI:-}" != true ]; then
   exit 1
 fi
 cd "$(dirname "$(realpath "$0")")/.."
-mkdir -p "$HOME/senkenn"
-ln -sfn "$PWD" "$HOME/senkenn/dotfiles"
+mkdir -p "$HOME/.local/state/dotfiles"
+echo "$PWD" >"$HOME/.local/state/dotfiles/path"
 
 bash nix/install/darwin.sh
 bash nix/install/darwin.sh
@@ -33,5 +33,5 @@ test "$(readlink -f "$HOME/.config/neru")" = "$PWD/config/macos/neru"
 test "$(readlink -f "$HOME/.zshenv")" = "$PWD/config/common/zsh/.zshenv"
 test ! -e "$HOME/.config/xremap"
 grep -qF /.config/zsh/.zshrc "$HOME/.zshrc"
-test "$(git config --global --get-all include.path)" = "$HOME/senkenn/dotfiles/config/common/git/dotfiles.gitconfig"
+test "$(git config --global --get-all include.path)" = "$PWD/config/common/git/dotfiles.gitconfig"
 echo "=== macOS install: OK ==="

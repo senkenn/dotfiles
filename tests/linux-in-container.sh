@@ -1,10 +1,11 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-repo="$HOME/senkenn/dotfiles"
+repo="$HOME/dotfiles"
 rm -rf "$repo"
-mkdir -p "$(dirname "$repo")"
 cp -r /workspace "$repo"
+mkdir -p "$HOME/.local/state/dotfiles"
+echo "$repo" >"$HOME/.local/state/dotfiles/path"
 rm -rf "$repo/.git" "$repo/.nix-cache"
 sed -i "s|github:senkenn/dotfiles/\$rev|path:$repo|" "$repo/nix/dotfiles-update/linux.sh"
 

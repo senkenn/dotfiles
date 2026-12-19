@@ -6,6 +6,7 @@
 }:
 let
   dotfiles = config.dotfiles.path;
+  pathFile = "${config.home.homeDirectory}/.local/state/dotfiles/path";
   # Into the checkout, not the store, so edits apply without a switch.
   link = path: { source = config.lib.file.mkOutOfStoreSymlink "${dotfiles}/${path}"; };
   os = if pkgs.stdenv.hostPlatform.isDarwin then "macos" else "linux";
@@ -17,13 +18,18 @@ let
     );
   git = lib.getExe pkgs.git;
   gitconfig = lib.escapeShellArg "${dotfiles}/config/common/git/dotfiles.gitconfig";
+  gitconfigPattern = lib.escapeShellArg "/config/common/git/dotfiles\\.gitconfig$";
 in
 {
   options.dotfiles.path = lib.mkOption {
     type = lib.types.str;
-    default = "${config.home.homeDirectory}/senkenn/dotfiles";
+    default =
+      if builtins.pathExists pathFile then
+        lib.trim (builtins.readFile pathFile)
+      else
+        throw "${pathFile} is missing: run install.sh from the dotfiles checkout.";
     readOnly = true;
-    description = "Where this repository is checked out.";
+    description = "Where this repository is checked out, as install.sh recorded it.";
   };
 
   config = {
@@ -44,9 +50,10 @@ in
       };
 
     # ~/.gitconfig stays the user's own file, where `git config --global` writes.
+    # The include from an earlier checkout location is replaced, so moving the checkout leaves one.
     home.activation.gitInclude = lib.hm.dag.entryAfter [ "writeBoundary" ] ''
-      if ! ${git} config --global --fixed-value --get-all include.path ${gitconfig} >/dev/null; then
-        run ${git} config --global --add include.path ${gitconfig}
+      if [[ "$(${git} config --global --get-all include.path ${gitconfigPattern} || true)" != ${gitconfig} ]]; then
+        run ${git} config --global --replace-all include.path ${gitconfig} ${gitconfigPattern}
       fi
     '';
   };
