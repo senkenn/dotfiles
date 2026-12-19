@@ -24,8 +24,9 @@ printf '#!/bin/sh\necho "$2" >>"$HOME/notifications"\n' >"$HOME/stub/notify-send
 chmod +x "$HOME/stub/notify-send"
 systemctl --user set-environment PATH="$HOME/stub:/usr/local/bin:/usr/bin:/bin"
 
+sed -i 's|\[ pkgs.ghostty \]|[ pkgs.ghostty pkgs.hello ]|' "$HOME/dotfiles/flake.nix"
+grep -q pkgs.hello "$HOME/dotfiles/flake.nix"
 systemctl --user start dotfiles-update.service
-main=$(git ls-remote https://github.com/senkenn/dotfiles.git main | cut -f1)
-test "$(cat "$HOME/.local/state/dotfiles-update.rev")" = "$main"
+test -x "$HOME/.nix-profile/bin/hello"
 grep -qx "Updated." "$HOME/notifications"
 echo "=== Linux install and update: OK ==="
