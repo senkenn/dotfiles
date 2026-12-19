@@ -20,5 +20,5 @@ for file in nix/pkgs/*.nix; do
   repo=$(grep -o 'github.com/[^/]*/[^/]*/releases' "$file" | cut -d/ -f2,3)
   version=$(gh api "repos/$repo/releases" \
     --jq "map(select((.draft or .prerelease | not) and .published_at <= \"$cutoff\"))[0].tag_name // error(\"$repo: no release before $cutoff\") | ltrimstr(\"v\")")
-  nix run nixpkgs#nix-update -- --flake --system aarch64-darwin --version "$version" "$pkg"
+  nix run --inputs-from . nixpkgs#nix-update -- --flake --system aarch64-darwin --version "$version" "$pkg"
 done
