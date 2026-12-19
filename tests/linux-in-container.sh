@@ -5,11 +5,11 @@ rm -rf "$HOME/dotfiles"
 cp -r /workspace "$HOME/dotfiles"
 rm -rf "$HOME/dotfiles/.nix-cache"
 # Install this checkout instead of GitHub main.
-sed -i "s|github:senkenn/dotfiles|path:$HOME/dotfiles|" "$HOME/dotfiles/install-scripts/linux/nix.sh"
+sed -i "s|github:senkenn/dotfiles|path:$HOME/dotfiles|" "$HOME/dotfiles/nix/install/linux.sh"
 
 NIX_EXTRA_CONF="extra-substituters = file:///workspace/.nix-cache?trusted=1" \
-  bash "$HOME/dotfiles/install-scripts/linux/nix.sh"
-bash "$HOME/dotfiles/install-scripts/linux/nix.sh"
+  bash "$HOME/dotfiles/nix/install/linux.sh"
+bash "$HOME/dotfiles/nix/install/linux.sh"
 
 # shellcheck source=/dev/null
 . /nix/var/nix/profiles/default/etc/profile.d/nix-daemon.sh
