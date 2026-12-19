@@ -16,5 +16,5 @@ done
 docker compose exec -T app bash -c \
   'apt-get update -qq && apt-get install -y -qq curl xz-utils >/dev/null'
 
-docker compose exec -T --user ubuntu -e XDG_RUNTIME_DIR=/run/user/1000 app \
+docker compose exec -T --user ubuntu -e USER=ubuntu -e XDG_RUNTIME_DIR=/run/user/1000 app \
   bash /workspace/tests/linux-in-container.sh

@@ -7,22 +7,13 @@ case "$(uname -s)" in
   Darwin) os=macos ;;
   *) echo "Unsupported OS: $(uname -s)"; exit 1 ;;
 esac
+# Home Manager links the config files into this checkout.
+if [ "$dotfiles" != "$(realpath "$HOME/senkenn/dotfiles")" ]; then
+  echo "Clone this repository into ~/senkenn/dotfiles."
+  exit 1
+fi
 
-# 1. Config files: config/ into ~/.config, and zsh's startup files into ~
-mkdir -p "$HOME/.config"
-for config in "$dotfiles/config/common"/* "$dotfiles/config/$os"/*; do
-  target="$HOME/.config/$(basename "$config")"
-  [ -e "$target" ] || ln -s "$config" "$target"
-done
-for file in .zshenv .zprofile .zpreztorc; do
-  [ -e "$HOME/$file" ] || ln -s "$HOME/.config/zsh/$file" "$HOME/$file"
-done
-line="source $HOME/.config/zsh/.zshrc"
-grep -qxF "$line" "$HOME/.zshrc" 2>/dev/null || echo "$line" >>"$HOME/.zshrc"
-gitconfig="$dotfiles/config/common/git/dotfiles.gitconfig"
-git config --global --get-all include.path | grep -qxF "$gitconfig" || git config --global --add include.path "$gitconfig"
-
-# 2. Nix, which installs every tool in nix/
+# 1. Nix, which installs every tool in nix/ and links the config files
 if [ "$os" = linux ]; then
   sudo apt update && sudo apt install -y curl xz-utils zsh openssh-client zip build-essential
   bash "$dotfiles/nix/install/linux.sh"
@@ -33,7 +24,7 @@ else
   export PATH="/run/current-system/sw/bin:$PATH"
 fi
 
-# 3. What Nix does not install, and OS settings
+# 2. What Nix does not install, and OS settings
 for script in "$dotfiles/install-scripts/common"/*.sh "$dotfiles/install-scripts/$os"/*.sh; do
   bash "$script" || { echo "$script failed."; exit 1; }
 done

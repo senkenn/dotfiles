@@ -11,6 +11,10 @@
       url = "github:y3owk1n/neru";
       inputs.nixpkgs.follows = "nixpkgs";
     };
+    home-manager = {
+      url = "github:nix-community/home-manager";
+      inputs.nixpkgs.follows = "nixpkgs";
+    };
   };
 
   outputs =
@@ -19,6 +23,7 @@
       nixpkgs,
       nix-darwin,
       neru,
+      home-manager,
     }:
     let
       linuxSystems = [
@@ -44,6 +49,7 @@
       darwinConfigurations.mac = nix-darwin.lib.darwinSystem {
         modules = [
           neru.darwinModules.default
+          home-manager.darwinModules.home-manager
           ./nix/darwin.nix
           ./nix/dotfiles-update/darwin.nix
           {
@@ -56,22 +62,22 @@
         ];
       };
 
+      # The system is read at evaluation (--impure), like the user, so one name serves every Linux machine.
+      homeConfigurations.linux = home-manager.lib.homeManagerConfiguration {
+        pkgs = pkgsFor builtins.currentSystem;
+        modules = [
+          ./nix/home.nix
+          ./nix/linux.nix
+          ./nix/dotfiles-update/linux.nix
+        ];
+      };
+
+      # The machines install through darwinConfigurations and homeConfigurations; these are for the first switch on a new machine and for nix-update.
       packages =
         nixpkgs.lib.genAttrs linuxSystems (system: {
-          default =
-            let
-              pkgs = pkgsFor system;
-            in
-            pkgs.buildEnv {
-              name = "dotfiles";
-              paths =
-                import ./nix/common-packages.nix pkgs
-                ++ import ./nix/linux-packages.nix pkgs
-                ++ [ (pkgs.callPackage ./nix/dotfiles-update/linux.nix { }) ];
-            };
+          inherit (home-manager.packages.${system}) home-manager;
         })
         // {
-          # The Mac installs through darwinConfigurations; these are for nix-update and the first darwin-rebuild on a new Mac.
           aarch64-darwin = ownPackages (pkgsFor "aarch64-darwin") // {
             inherit (nix-darwin.packages.aarch64-darwin) darwin-rebuild;
           };

@@ -1,4 +1,5 @@
 {
+  config,
   pkgs,
   lib,
   ...
@@ -31,6 +32,16 @@ in
   ];
   system.primaryUser = user;
   users.users.${user}.home = home;
+
+  home-manager = {
+    useGlobalPkgs = true;
+    useUserPackages = true;
+    users.${user} = {
+      imports = [ ./home.nix ];
+      # Apps come from nix-darwin, in /Applications/Nix Apps; this would only add an empty ~/Applications/Home Manager Apps.
+      targets.darwin.copyApps.enable = false;
+    };
+  };
 
   programs.zsh.loginShellInit = ''
     if [ -z "$LANG" ]; then
@@ -82,8 +93,8 @@ in
 
   services.neru = {
     enable = true;
-    # An absolute path, not a store copy, so edits apply with `neru config reload`.
-    configFile = "${home}/.config/neru/config.toml";
+    # The checkout, not a store copy, so edits apply with `neru config reload`; not ~/.config/neru either, since nix-darwin starts Neru before Home Manager links it.
+    configFile = "${config.home-manager.users.${user}.dotfiles.path}/config/macos/neru/config.toml";
   };
 
   launchd.user.agents =

@@ -1,22 +1,30 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-rm -rf "$HOME/dotfiles"
-cp -r /workspace "$HOME/dotfiles"
-rm -rf "$HOME/dotfiles/.nix-cache"
-# Install this checkout instead of GitHub main.
-sed -i "s|github:senkenn/dotfiles|path:$HOME/dotfiles|" "$HOME/dotfiles/nix/install/linux.sh"
+repo="$HOME/senkenn/dotfiles"
+rm -rf "$repo"
+mkdir -p "$(dirname "$repo")"
+cp -r /workspace "$repo"
+rm -rf "$repo/.git" "$repo/.nix-cache"
+sed -i "s|github:senkenn/dotfiles/\$rev|path:$repo|" "$repo/nix/dotfiles-update/linux.sh"
 
 NIX_EXTRA_CONF="extra-substituters = file:///workspace/.nix-cache?trusted=1" \
-  bash "$HOME/dotfiles/nix/install/linux.sh"
-bash "$HOME/dotfiles/nix/install/linux.sh"
+  bash "$repo/nix/install/linux.sh"
+bash "$repo/nix/install/linux.sh"
 
 # shellcheck source=/dev/null
 . /nix/var/nix/profiles/default/etc/profile.d/nix-daemon.sh
-for c in claude fzf gcloud gh ghostty node nvim pnpm rg rustup terraform uv xremap; do
+for c in claude fzf gcloud gh ghostty home-manager node nvim pnpm rg rustup terraform uv xremap; do
   command -v "$c"
 done
 systemctl --user is-enabled dotfiles-update.timer
+
+test "$(readlink -f "$HOME/.config/zsh")" = "$repo/config/common/zsh"
+test "$(readlink -f "$HOME/.config/xremap")" = "$repo/config/linux/xremap"
+test "$(readlink -f "$HOME/.zshenv")" = "$repo/config/common/zsh/.zshenv"
+test ! -e "$HOME/.config/karabiner"
+grep -qF /.config/zsh/.zshrc "$HOME/.zshrc"
+test "$(git -C "$HOME" config --global --get-all include.path)" = "$repo/config/common/git/dotfiles.gitconfig"
 
 # The container has no notification server: record what would be shown.
 mkdir -p "$HOME/stub"
@@ -27,8 +35,8 @@ EOF
 chmod +x "$HOME/stub/notify-send"
 systemctl --user set-environment PATH="$HOME/stub:/usr/local/bin:/usr/bin:/bin"
 
-sed -i 's|^  ghostty$|  ghostty\n  hello|' "$HOME/dotfiles/nix/linux-packages.nix"
-grep -q hello "$HOME/dotfiles/nix/linux-packages.nix"
+sed -i 's|^  ghostty$|  ghostty\n  hello|' "$repo/nix/linux-packages.nix"
+grep -q hello "$repo/nix/linux-packages.nix"
 systemctl --user start dotfiles-update.service
 test -x "$HOME/.nix-profile/bin/hello"
 grep -qx "Updated." "$HOME/notifications"
