@@ -10,7 +10,10 @@ if [[ ( "$SHLVL" -eq 1 && ! -o LOGIN ) && -s "${ZDOTDIR:-$HOME}/.zprofile" ]]; t
   source "${ZDOTDIR:-$HOME}/.zprofile"
 fi
 
-path=("$HOME/.cargo/bin" "$HOME/.local/bin" $path)
+# Like the env files of the uv and rustup installers, add each only when PATH lacks it.
+for dir in "$HOME/.local/bin" "$HOME/.cargo/bin"; do
+  (( ${path[(Ie)$dir]} )) || path=("$dir" $path)
+done
 
 export GOPATH="$HOME/go"
 path=("$GOPATH/bin" $path)
