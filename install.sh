@@ -16,6 +16,7 @@ if [ "$os" = linux ]; then
   . /nix/var/nix/profiles/default/etc/profile.d/nix-daemon.sh
 else
   bash "$dotfiles/nix/install/darwin.sh"
+  export PATH="/run/current-system/sw/bin:$PATH"
 fi
 
 # 2. Config files: config/ into ~/.config, and zsh's startup files into ~
@@ -29,6 +30,8 @@ for file in .zshenv .zprofile .zpreztorc .zlogin .zlogout; do
 done
 line="source $HOME/.config/zsh/.zshrc"
 grep -qxF "$line" "$HOME/.zshrc" 2>/dev/null || echo "$line" >>"$HOME/.zshrc"
+gitconfig="$dotfiles/config/common/git/dotfiles.gitconfig"
+git config --global --get-all include.path | grep -qxF "$gitconfig" || git config --global --add include.path "$gitconfig"
 
 # 3. What Nix does not install, and OS settings
 for script in "$dotfiles/install-scripts/common"/*.sh "$dotfiles/install-scripts/$os"/*.sh; do
