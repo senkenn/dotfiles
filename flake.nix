@@ -54,10 +54,14 @@
 
       packages =
         nixpkgs.lib.genAttrs linuxSystems (system: {
-          default = (pkgsFor system).buildEnv {
-            name = "dotfiles-cli";
-            paths = import ./nix/cli-packages.nix (pkgsFor system);
-          };
+          default =
+            let
+              pkgs = pkgsFor system;
+            in
+            pkgs.buildEnv {
+              name = "dotfiles";
+              paths = import ./nix/cli-packages.nix pkgs ++ [ pkgs.ghostty ];
+            };
         })
         // {
           aarch64-darwin = {
