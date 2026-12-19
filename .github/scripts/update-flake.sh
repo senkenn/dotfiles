@@ -2,7 +2,7 @@
 # Takes every flake input and release-pinned app as it stood a week ago, so a release withdrawn within a week never lands.
 set -euo pipefail
 
-cd "$(dirname "$0")/.."
+cd "$(dirname "$0")/../.."
 cutoff=$(jq -nr 'now - 7 * 86400 | todate')
 
 for input in $(jq -r '.nodes.root.inputs | keys[]' flake.lock); do
