@@ -9,7 +9,10 @@ let
       pkgs.jq
       pkgs.terminal-notifier
     ];
-    runtimeEnv.DOTFILES_USER = config.system.primaryUser;
+    runtimeEnv = {
+      DOTFILES_USER = config.system.primaryUser;
+      DOTFILES_LAUNCHER = launcherPath;
+    };
     text = builtins.readFile ./darwin.sh;
   };
   launcher =
