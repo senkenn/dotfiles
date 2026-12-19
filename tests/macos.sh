@@ -23,7 +23,7 @@ for app in Clipy Ghostty Honyo Neru "Scroll Reverser"; do
   test -d "/Applications/Nix Apps/$app.app"
 done
 sudo launchctl print system/org.nixos.dotfiles-update >/dev/null
-for agent in Clipy Honyo ScrollReverser neru; do
+for agent in Clipy Honyo ScrollReverser display-idle-off neru; do
   launchctl print "gui/$(id -u)/org.nixos.$agent" >/dev/null
 done
 echo "=== macOS install: OK ==="

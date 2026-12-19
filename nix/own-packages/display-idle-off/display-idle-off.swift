@@ -4,7 +4,6 @@
 // "Video Wake Lock" while a visible video plays) are still honored.
 // A reconnecting Bluetooth mouse wakes the display without input, so the check also runs
 // right after every display wake to put it back to sleep at once.
-// Build: swiftc -O -o ~/.local/bin/display-idle-off ~/.config/display-idle-off/display-idle-off.swift
 import CoreGraphics
 import Foundation
 
