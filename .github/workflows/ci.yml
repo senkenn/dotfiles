@@ -17,7 +17,7 @@ jobs:
           sudo mkdir -p /var/root/.config/nix
           echo "access-tokens = github.com=${{ github.token }}" | sudo tee /var/root/.config/nix/nix.conf >/dev/null
       - run: tests/macos.sh
-      - run: sudo /run/current-system/sw/bin/nix config show access-tokens | grep -q '^github.com='
+      - run: sudo /run/current-system/sw/bin/nix config show access-tokens | grep -q ' github.com='
       # The update fetches main, which holds this change only once it is merged.
       - if: github.event_name == 'push'
         run: |
