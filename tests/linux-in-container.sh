@@ -22,6 +22,7 @@ systemctl --user is-enabled dotfiles-update.timer
 
 # The container has no notification server: record what would be shown.
 mkdir -p "$HOME/stub"
+# shellcheck disable=SC2016 # $2 belongs to the stub.
 printf '#!/bin/sh\necho "$2" >>"$HOME/notifications"\n' >"$HOME/stub/notify-send"
 chmod +x "$HOME/stub/notify-send"
 systemctl --user set-environment PATH="$HOME/stub:/usr/local/bin:/usr/bin:/bin"
