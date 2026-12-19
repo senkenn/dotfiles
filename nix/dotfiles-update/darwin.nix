@@ -12,8 +12,8 @@ let
     runtimeEnv.DOTFILES_USER = config.system.primaryUser;
     text = builtins.readFile ./darwin.sh;
   };
-  launcher = pkgs.runCommandCC "dotfiles-update-launcher" { } ''
-    $CC -O2 -o $out ${./darwin-launcher.c}
+  launcher = pkgs.runCommandCC "dotfiles-update-launcher" { nativeBuildInputs = [ pkgs.rustc ]; } ''
+    rustc -O -o $out ${./darwin-launcher.rs}
   '';
   launcherPath = "/usr/local/libexec/dotfiles-update-launcher";
 in
