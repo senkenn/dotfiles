@@ -1,6 +1,5 @@
 [hotkeys]
 "Primary+Shift+Space" = "hints --action left_click"
-"Alt+Shift+Space" = "hints --action move_mouse"
 
 [hints]
 include_menubar_hints = true
