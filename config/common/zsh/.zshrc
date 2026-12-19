@@ -30,6 +30,11 @@ source "$DOTFILES_ZSH_DIR"/alias.zsh
 ##          Plugin                                            ##
 #--------------------------------------------------------------#
 source "$DOTFILES_ZSH_DIR"/plugin-list.zsh
+# After zsh-autosuggestions and F-Sy-H, or a partly accepted suggestion loses its colour.
+pmodload history-substring-search
+
+# Pasted text in reverse video hides the cursor.
+zle_highlight=(paste:none)
 
 #--------------------------------------------------------------#
 ##          Completions                                       ##
