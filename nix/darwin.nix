@@ -60,12 +60,14 @@ let
 
       rev=$(nix flake metadata --refresh --json github:senkenn/dotfiles | jq -r .revision)
       if [ "$rev" = "$(cat ${updateState} 2>/dev/null)" ]; then
+        rm -f ${failedState}
         exit 0
       fi
       echo "--- $(date) $rev"
       before=$(adhoc_apps)
       SUDO_USER=${user} darwin-rebuild switch --impure --flake "github:senkenn/dotfiles/$rev#mac"
       echo "$rev" >${updateState}
+      rm -f ${failedState}
       regrant=$(comm -13 <(echo "$before") <(adhoc_apps) | cut -d' ' -f1 | paste -s -d, -)
       if [ -n "$regrant" ]; then
         notify "Updated. Grant $regrant its permissions again in Privacy & Security."

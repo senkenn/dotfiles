@@ -14,7 +14,7 @@ fi
 . /nix/var/nix/profiles/default/etc/profile.d/nix-daemon.sh
 
 if ! nix profile list --json | grep -qF 'github:senkenn/dotfiles'; then
-  nix profile install github:senkenn/dotfiles
+  nix profile add github:senkenn/dotfiles
 fi
 sudo apt install -y libnotify-bin
 

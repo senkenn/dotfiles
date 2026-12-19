@@ -26,6 +26,7 @@ fi
 
 rev=$(git ls-remote https://github.com/senkenn/dotfiles.git main | cut -f1)
 if [ "$rev" = "$(cat "$state" 2>/dev/null)" ]; then
+  rm -f "$failed_state"
   exit 0
 fi
 
@@ -34,4 +35,5 @@ nix=/nix/var/nix/profiles/default/bin/nix
 "$nix" profile wipe-history --older-than 60d
 "$nix" store gc
 echo "$rev" >"$state"
+rm -f "$failed_state"
 notify "Updated."
