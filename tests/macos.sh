@@ -1,0 +1,29 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+if [ "${CI:-}" != true ]; then
+  echo "Runs only on a CI runner: it replaces the system configuration of this Mac." >&2
+  exit 1
+fi
+cd "$(dirname "$(realpath "$0")")/.."
+
+install-scripts/macos/nix-darwin.sh
+install-scripts/macos/nix-darwin.sh
+
+# An empty HOME keeps the runner's own shell files out, leaving what nix-darwin puts in /etc.
+for c in adb claude gcloud gh nvim op psql rg terraform trash-put; do
+  path=$(HOME=$(mktemp -d) zsh -lc "command -v $c")
+  [ "$path" = "/run/current-system/sw/bin/$c" ] || {
+    echo "$c resolves to $path" >&2
+    exit 1
+  }
+done
+
+for app in Clipy Ghostty Honyo Neru; do
+  test -d "/Applications/Nix Apps/$app.app"
+done
+sudo launchctl print system/org.nixos.dotfiles-update >/dev/null
+for agent in Clipy Honyo neru; do
+  launchctl print "gui/$(id -u)/org.nixos.$agent" >/dev/null
+done
+echo "=== macOS install: OK ==="

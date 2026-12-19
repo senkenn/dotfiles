@@ -13,12 +13,12 @@ jobs:
     runs-on: macos-latest
     steps:
       - uses: actions/checkout@v7
-      - uses: cachix/install-nix-action@v32
-        with:
-          github_access_token: ${{ secrets.GITHUB_TOKEN }}
-      - run: nix build --no-link --impure .#darwinConfigurations.mac.system
-        env:
-          SUDO_USER: runner
+      - run: tests/macos.sh
+      # The update fetches main, which holds this change only once it is merged.
+      - if: github.event_name == 'push'
+        run: |
+          sudo /run/current-system/sw/bin/dotfiles-update
+          test "$(cat /var/db/dotfiles-update.rev)" = "$(git ls-remote origin main | cut -f1)"
 
   linux:
     runs-on: ubuntu-latest
