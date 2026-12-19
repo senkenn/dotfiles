@@ -12,9 +12,18 @@ let
     runtimeEnv.DOTFILES_USER = config.system.primaryUser;
     text = builtins.readFile ./darwin.sh;
   };
-  launcher = pkgs.runCommandCC "dotfiles-update-launcher" { nativeBuildInputs = [ pkgs.rustc ]; } ''
-    rustc -O -o $out ${./darwin-launcher.rs}
-  '';
+  launcher =
+    pkgs.runCommandCC "dotfiles-update-launcher"
+      {
+        nativeBuildInputs = [ pkgs.rustc ];
+        # The copy outside the store must not load anything garbage collection can delete.
+        allowedReferences = [ ];
+      }
+      ''
+        cp ${./darwin-launcher.rs} launcher.rs
+        rustc -O launcher.rs
+        cp launcher $out
+      '';
   launcherPath = "/usr/local/libexec/dotfiles-update-launcher";
 in
 {
