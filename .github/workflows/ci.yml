@@ -60,7 +60,7 @@ jobs:
         uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
           path: .nix-cache
-          key: terraform-${{ runner.os }}-${{ hashFiles('flake.lock') }}
+          key: linux-builds-${{ runner.os }}-${{ hashFiles('flake.lock') }}
       - run: tests/linux.sh
       - if: steps.cache.outputs.cache-hit != 'true'
         uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0

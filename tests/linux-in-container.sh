@@ -33,5 +33,6 @@ systemctl --user start dotfiles-update.service
 test -x "$HOME/.nix-profile/bin/hello"
 grep -qx "Updated." "$HOME/notifications"
 sudo /nix/var/nix/profiles/default/bin/nix copy --to "file:///workspace/.nix-cache?compression=zstd" \
-  "$(dirname "$(dirname "$(readlink -f "$HOME/.nix-profile/bin/terraform")")")"
+  "$(dirname "$(dirname "$(readlink -f "$HOME/.nix-profile/bin/terraform")")")" \
+  "$(dirname "$(dirname "$(readlink -f "$HOME/.nix-profile/bin/xremap")")")"
 echo "=== Linux install and update: OK ==="
