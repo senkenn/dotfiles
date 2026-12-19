@@ -1,0 +1,6 @@
+[init]
+	defaultBranch = main
+[safe]
+	directory = *
+[push]
+	autoSetupRemote = true
