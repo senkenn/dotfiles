@@ -18,14 +18,10 @@ jobs:
       - uses: cachix/install-nix-action@v32
         with:
           github_access_token: ${{ secrets.GITHUB_TOKEN }}
-      - run: nix flake update
-      - name: Update apps pinned to GitHub releases
+      - run: .github/update-flake.sh
         env:
-          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-        run: |
-          for pkg in clipy honyo; do
-            nix run nixpkgs#nix-update -- --flake --system aarch64-darwin "$pkg"
-          done
+          GH_TOKEN: ${{ github.token }}
+          GITHUB_TOKEN: ${{ github.token }}
       - run: nix build --no-link --impure .#darwinConfigurations.mac.system
         env:
           SUDO_USER: runner
@@ -73,5 +69,5 @@ jobs:
           if [ -z "$(gh pr list --head update-flake --state open --json number --jq '.[].number')" ]; then
             gh pr create --base main --head update-flake \
               --title "chore(nix): update flake.lock and release-pinned apps" \
-              --body "Machines install this within an hour of the merge."
+              --body "Every input and app is the version that was current 7 days before this run. Machines install this within an hour of the merge."
           fi
