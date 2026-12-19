@@ -1,6 +1,4 @@
-pkgs:
-with pkgs;
-[
+pkgs: with pkgs; [
   claude-code
   cloc
   direnv

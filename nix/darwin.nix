@@ -1,5 +1,4 @@
 {
-  config,
   pkgs,
   lib,
   ...
@@ -13,17 +12,11 @@ let
     if sudoUser != "" then sudoUser else throw "Run darwin-rebuild through sudo, with --impure.";
   home = "/Users/${user}";
 
-  dotfilesUpdate = pkgs.writeShellApplication {
-    name = "dotfiles-update";
-    runtimeInputs = [
-      config.nix.package
-      config.system.build.darwin-rebuild
-      pkgs.coreutils
-      pkgs.jq
-      pkgs.terminal-notifier
-    ];
-    runtimeEnv.DOTFILES_USER = user;
-    text = builtins.readFile ./dotfiles-update.sh;
+  # Keyed by the .app bundle name.
+  loginApps = with pkgs; {
+    Clipy = clipy;
+    Honyo = honyo;
+    "Scroll Reverser" = scroll-reverser;
   };
 in
 {
@@ -70,17 +63,14 @@ in
   nix.optimise.automatic = true;
 
   environment.systemPackages =
-    import ./cli-packages.nix pkgs
-    ++ [ dotfilesUpdate ]
+    import ./common-packages.nix pkgs
+    ++ lib.attrValues loginApps
     ++ (with pkgs; [
       _1password-cli
       android-tools
-      clipy
       coreutils
       ghostty-bin
-      honyo
       postgresql
-      scroll-reverser
       terminal-notifier
       watch
     ]);
@@ -91,30 +81,17 @@ in
     configFile = "${home}/.config/neru/config.toml";
   };
 
-  launchd.user.agents = lib.listToAttrs (
-    map
-      (app: {
-        name = lib.replaceStrings [ " " ] [ "" ] app;
-        value.serviceConfig = {
-          ProgramArguments = [
-            "/usr/bin/open"
-            "-a"
-            "/Applications/Nix Apps/${app}.app"
-          ];
-          RunAtLoad = true;
-        };
-      })
-      [
-        "Clipy"
-        "Honyo"
-        "Scroll Reverser"
-      ]
-  );
-
-  # Hourly rather than on a calendar date: launchd drops a calendar run missed while the Mac was off.
-  launchd.daemons.dotfiles-update = {
-    # A store path here would change the plist on most updates, and activation unloads a changed job, killing this run.
-    command = "/run/current-system/sw/bin/dotfiles-update";
-    serviceConfig.StartInterval = 3600;
-  };
+  launchd.user.agents = lib.mapAttrs' (
+    app: _:
+    lib.nameValuePair (lib.replaceStrings [ " " ] [ "" ] app) {
+      serviceConfig = {
+        ProgramArguments = [
+          "/usr/bin/open"
+          "-a"
+          "/Applications/Nix Apps/${app}.app"
+        ];
+        RunAtLoad = true;
+      };
+    }
+  ) loginApps;
 }

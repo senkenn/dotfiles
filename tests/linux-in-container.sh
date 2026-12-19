@@ -4,8 +4,6 @@ set -euo pipefail
 rm -rf "$HOME/dotfiles"
 cp -r /workspace "$HOME/dotfiles"
 rm -rf "$HOME/dotfiles/.nix-cache"
-mkdir -p "$HOME/.config"
-ln -sfn "$HOME/dotfiles/config/linux/dotfiles-update" "$HOME/.config/dotfiles-update"
 # Install this checkout instead of GitHub main.
 sed -i "s|github:senkenn/dotfiles|path:$HOME/dotfiles|" "$HOME/dotfiles/install-scripts/linux/nix.sh"
 
@@ -29,8 +27,8 @@ EOF
 chmod +x "$HOME/stub/notify-send"
 systemctl --user set-environment PATH="$HOME/stub:/usr/local/bin:/usr/bin:/bin"
 
-sed -i 's|\[ pkgs.ghostty \]|[ pkgs.ghostty pkgs.hello ]|' "$HOME/dotfiles/flake.nix"
-grep -q pkgs.hello "$HOME/dotfiles/flake.nix"
+sed -i 's|\[ ghostty \]|[ ghostty hello ]|' "$HOME/dotfiles/nix/linux-packages.nix"
+grep -q hello "$HOME/dotfiles/nix/linux-packages.nix"
 systemctl --user start dotfiles-update.service
 test -x "$HOME/.nix-profile/bin/hello"
 grep -qx "Updated." "$HOME/notifications"

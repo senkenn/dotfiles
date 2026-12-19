@@ -25,10 +25,13 @@
         "x86_64-linux"
         "aarch64-linux"
       ];
-      overlay = final: _: {
-        clipy = final.callPackage ./nix/pkgs/clipy.nix { };
-        honyo = final.callPackage ./nix/pkgs/honyo.nix { };
-      };
+      ownPackages =
+        pkgs:
+        nixpkgs.lib.packagesFromDirectoryRecursive {
+          inherit (pkgs) callPackage;
+          directory = ./nix/pkgs;
+        };
+      overlay = final: _: ownPackages final;
       pkgsFor =
         system:
         import nixpkgs {
@@ -42,6 +45,7 @@
         modules = [
           neru.darwinModules.default
           ./nix/darwin.nix
+          ./nix/dotfiles-update/darwin.nix
           {
             nixpkgs.overlays = [
               neru.overlays.default
@@ -60,12 +64,15 @@
             in
             pkgs.buildEnv {
               name = "dotfiles";
-              paths = import ./nix/cli-packages.nix pkgs ++ [ pkgs.ghostty ];
+              paths =
+                import ./nix/common-packages.nix pkgs
+                ++ import ./nix/linux-packages.nix pkgs
+                ++ [ (pkgs.callPackage ./nix/dotfiles-update/linux.nix { }) ];
             };
         })
         // {
-          aarch64-darwin = {
-            inherit (pkgsFor "aarch64-darwin") clipy honyo;
+          # The Mac installs through darwinConfigurations; these are for nix-update and the first darwin-rebuild on a new Mac.
+          aarch64-darwin = ownPackages (pkgsFor "aarch64-darwin") // {
             inherit (nix-darwin.packages.aarch64-darwin) darwin-rebuild;
           };
         };

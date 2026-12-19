@@ -15,8 +15,9 @@ for input in $(jq -r '.nodes.root.inputs | keys[]' flake.lock); do
   nix flake lock --override-input "$input" "github:$repo/$rev"
 done
 
-for pkg in clipy honyo; do
-  repo=$(grep -o 'github.com/[^/]*/[^/]*/releases' "nix/pkgs/$pkg.nix" | cut -d/ -f2,3)
+for file in nix/pkgs/*.nix; do
+  pkg=$(basename "$file" .nix)
+  repo=$(grep -o 'github.com/[^/]*/[^/]*/releases' "$file" | cut -d/ -f2,3)
   version=$(gh api "repos/$repo/releases" \
     --jq "map(select((.draft or .prerelease | not) and .published_at <= \"$cutoff\"))[0].tag_name // error(\"$repo: no release before $cutoff\") | ltrimstr(\"v\")")
   nix run nixpkgs#nix-update -- --flake --system aarch64-darwin --version "$version" "$pkg"
