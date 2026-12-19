@@ -1,5 +1,7 @@
 name: update-flake
 
+concurrency: update-flake
+
 on:
   schedule:
     - cron: "0 0 1 * *"
@@ -61,4 +63,5 @@ jobs:
           git add flake.lock nix/pkgs
           git diff --cached --quiet && exit 0
           git commit -m "chore(nix): update flake.lock and release-pinned apps"
-          git push
+          git pull --rebase origin main
+          git push origin HEAD:main

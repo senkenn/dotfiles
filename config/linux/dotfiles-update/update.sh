@@ -19,7 +19,7 @@ if [ "$rev" = "$(cat "$state" 2>/dev/null)" ]; then
 fi
 
 nix=/nix/var/nix/profiles/default/bin/nix
-"$nix" profile upgrade --all
+"$nix" profile upgrade --refresh --all
 "$nix" profile wipe-history --older-than 60d
 "$nix" store gc
 mkdir -p "$(dirname "$state")"

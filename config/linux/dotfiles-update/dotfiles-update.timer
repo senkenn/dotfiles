@@ -1,8 +1,8 @@
 [Unit]
-Description=Monthly dotfiles update, after the update-flake workflow refreshes flake.lock on the 1st
+Description=Hourly check for a new dotfiles main to install
 
 [Timer]
-OnCalendar=*-*-02 12:00:00
+OnCalendar=hourly
 Persistent=true
 
 [Install]

@@ -14,6 +14,7 @@ let
   home = "/Users/${user}";
   updateLog = "${home}/Library/Logs/dotfiles-update.log";
   updateState = "/var/db/dotfiles-update.rev";
+  failedState = "/var/db/dotfiles-update.failed-rev";
 
   dotfilesUpdate = pkgs.writeShellApplication {
     name = "dotfiles-update";
@@ -31,7 +32,14 @@ let
         launchctl asuser "$(id -u ${user})" sudo -u ${user} \
           terminal-notifier -title "dotfiles update" -message "$1" -open "file://${updateLog}"
       }
-      trap 'notify "Failed. Click to open the log."' ERR
+      # Retry every hour, but notify once per revision.
+      on_error() {
+        if [ "''${rev:-}" != "$(cat ${failedState} 2>/dev/null)" ]; then
+          echo "''${rev:-}" >${failedState}
+          notify "Failed. Click to open the log."
+        fi
+      }
+      trap on_error ERR
 
       # Apps without a Developer ID lose their privacy permissions when their binary changes.
       adhoc_apps() {
