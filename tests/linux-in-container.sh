@@ -15,7 +15,7 @@ bash "$HOME/dotfiles/install-scripts/linux/nix.sh"
 
 # shellcheck source=/dev/null
 . /nix/var/nix/profiles/default/etc/profile.d/nix-daemon.sh
-for c in claude gcloud gh ghostty node nvim pnpm rg terraform; do
+for c in claude fzf gcloud gh ghostty node nvim pnpm rg terraform uv; do
   command -v "$c"
 done
 systemctl --user is-enabled dotfiles-update.timer

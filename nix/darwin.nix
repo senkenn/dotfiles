@@ -95,6 +95,11 @@ in
     done
   '';
 
+  # Prezto sets up the prompt and completion; nix-darwin's compinit would also ask about Homebrew's group-writable completion directory in every new shell.
+  programs.zsh.enableCompletion = false;
+  programs.zsh.enableBashCompletion = false;
+  programs.zsh.promptInit = "";
+
   # Writing /etc/pam.d is refused with "Operation not permitted" on this Mac.
   security.pam.services.sudo_local.enable = false;
 
@@ -126,6 +131,7 @@ in
       ghostty-bin
       honyo
       postgresql
+      scroll-reverser
       terminal-notifier
       watch
     ]);
@@ -136,16 +142,25 @@ in
     configFile = "${home}/.config/neru/config.toml";
   };
 
-  launchd.user.agents = lib.genAttrs [ "Clipy" "Honyo" ] (app: {
-    serviceConfig = {
-      ProgramArguments = [
-        "/usr/bin/open"
-        "-a"
-        "/Applications/Nix Apps/${app}.app"
-      ];
-      RunAtLoad = true;
-    };
-  });
+  launchd.user.agents = lib.listToAttrs (
+    map
+      (app: {
+        name = lib.replaceStrings [ " " ] [ "" ] app;
+        value.serviceConfig = {
+          ProgramArguments = [
+            "/usr/bin/open"
+            "-a"
+            "/Applications/Nix Apps/${app}.app"
+          ];
+          RunAtLoad = true;
+        };
+      })
+      [
+        "Clipy"
+        "Honyo"
+        "Scroll Reverser"
+      ]
+  );
 
   # Hourly rather than on a calendar date: launchd drops a calendar run missed while the Mac was off.
   launchd.daemons.dotfiles-update = {

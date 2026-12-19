@@ -5,6 +5,7 @@ with pkgs;
   cloc
   direnv
   ffmpeg
+  fzf
   gh
   gitui
   go
@@ -23,5 +24,6 @@ with pkgs;
   tmux
   trash-cli
   tree
+  uv
   yt-dlp
 ]
