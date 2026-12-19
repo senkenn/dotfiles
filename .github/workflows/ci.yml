@@ -4,7 +4,11 @@ on:
   pull_request:
   push:
     branches: [main]
-  workflow_dispatch:
+
+# A group holds only one waiting run, so commits on main each get their own group.
+concurrency:
+  group: ci-${{ github.event_name == 'pull_request' && github.ref || github.sha }}
+  cancel-in-progress: true
 
 permissions:
   contents: read
@@ -13,15 +17,15 @@ jobs:
   shellcheck:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/checkout@v7.0.1
       - run: git ls-files -z '*.sh' | xargs -0 shellcheck
 
   darwin:
     runs-on: macos-latest
     steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/checkout@v7.0.1
       - id: cache
-        uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        uses: actions/cache/restore@v6.1.0
         with:
           path: ~/nix-cache
           key: terraform-${{ runner.os }}-${{ hashFiles('flake.lock') }}
@@ -39,7 +43,7 @@ jobs:
           sudo /run/current-system/sw/bin/nix copy --to "file://$HOME/nix-cache?compression=zstd" \
             "$(dirname "$(dirname "$(readlink -f /run/current-system/sw/bin/terraform)")")"
       - if: steps.cache.outputs.cache-hit != 'true'
-        uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        uses: actions/cache/save@v6.1.0
         with:
           path: ~/nix-cache
           key: ${{ steps.cache.outputs.cache-primary-key }}
@@ -55,15 +59,15 @@ jobs:
   linux:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/checkout@v7.0.1
       - id: cache
-        uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        uses: actions/cache/restore@v6.1.0
         with:
           path: .nix-cache
           key: linux-builds-${{ runner.os }}-${{ hashFiles('flake.lock', 'nix/linux-packages.nix') }}
       - run: tests/linux.sh
       - if: steps.cache.outputs.cache-hit != 'true'
-        uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        uses: actions/cache/save@v6.1.0
         with:
           path: .nix-cache
           key: ${{ steps.cache.outputs.cache-primary-key }}
