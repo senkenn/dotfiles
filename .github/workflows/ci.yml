@@ -13,11 +13,29 @@ jobs:
     runs-on: macos-latest
     steps:
       - uses: actions/checkout@v7
+      - id: cache
+        uses: actions/cache/restore@v6
+        with:
+          path: ~/nix-cache
+          key: terraform-${{ runner.os }}-${{ hashFiles('flake.lock') }}
       - run: |
           sudo mkdir -p /var/root/.config/nix
-          echo "access-tokens = github.com=${{ github.token }}" | sudo tee /var/root/.config/nix/nix.conf >/dev/null
+          sudo tee /var/root/.config/nix/nix.conf >/dev/null <<EOF
+          access-tokens = github.com=${{ github.token }}
+          extra-substituters = file://$HOME/nix-cache?trusted=1
+          EOF
       - run: tests/macos.sh
       - run: sudo /run/current-system/sw/bin/nix config show access-tokens | grep -q ' github.com='
+      # Terraform is unfree, so cache.nixos.org does not have it and every run would compile it.
+      - if: steps.cache.outputs.cache-hit != 'true'
+        run: |
+          sudo /run/current-system/sw/bin/nix copy --to "file://$HOME/nix-cache?compression=zstd" \
+            "$(dirname "$(dirname "$(readlink -f /run/current-system/sw/bin/terraform)")")"
+      - if: steps.cache.outputs.cache-hit != 'true'
+        uses: actions/cache/save@v6
+        with:
+          path: ~/nix-cache
+          key: ${{ steps.cache.outputs.cache-primary-key }}
       # The update fetches main, which holds this change only once it is merged.
       - if: github.event_name == 'push'
         run: |
@@ -31,4 +49,14 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
+      - id: cache
+        uses: actions/cache/restore@v6
+        with:
+          path: .nix-cache
+          key: terraform-${{ runner.os }}-${{ hashFiles('flake.lock') }}
       - run: tests/linux.sh
+      - if: steps.cache.outputs.cache-hit != 'true'
+        uses: actions/cache/save@v6
+        with:
+          path: .nix-cache
+          key: ${{ steps.cache.outputs.cache-primary-key }}

@@ -3,6 +3,7 @@ set -euo pipefail
 
 cd "$(dirname "$(realpath "$0")")/.."
 export COMPOSE_PROJECT_NAME=dotfiles-test
+mkdir -p .nix-cache
 
 docker compose up -d --build
 trap 'docker compose down' EXIT
