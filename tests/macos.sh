@@ -7,8 +7,8 @@ if [ "${CI:-}" != true ]; then
 fi
 cd "$(dirname "$(realpath "$0")")/.."
 
-install-scripts/macos/nix-darwin.sh
-install-scripts/macos/nix-darwin.sh
+bash install-scripts/macos/nix-darwin.sh
+bash install-scripts/macos/nix-darwin.sh
 
 # An empty HOME keeps the runner's own shell files out, leaving what nix-darwin puts in /etc.
 for c in adb claude gcloud gh nvim op psql rg terraform trash-put; do
