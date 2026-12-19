@@ -30,7 +30,6 @@ elif [[ "$OSTYPE" == "linux-gnu"* ]]; then
   # Enable Docker service
   sudo systemctl enable docker
   sudo systemctl start docker
-  newgrp docker
 else
   echo "Unsupported OS: $OSTYPE"
   exit 1

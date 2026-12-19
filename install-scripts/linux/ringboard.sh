@@ -6,8 +6,9 @@ set -euo pipefail
 sudo apt install pkg-config libfontconfig1-dev ydotool -y
 
 # install ringbaord
-git clone git@github.com:senkenn/clipboard-history.git -b ~/senkenn
-cd ~/senkenn/clipboard-history
+repo="$HOME/senkenn/clipboard-history"
+[ -d "$repo" ] || git clone git@github.com:senkenn/clipboard-history.git "$repo"
+cd "$repo"
 ./install-with-cargo-systemd.sh
 cd egui
 cargo build --release --bin ringboard-egui --features "${XDG_SESSION_TYPE}",system-fonts
