@@ -1,0 +1,29 @@
+#!/bin/bash
+set -euo pipefail
+
+echo "=== Installing Nix and nix-darwin ==="
+
+repo=$(realpath "$(dirname "$(realpath "$0")")/../..")
+
+if [ ! -e /nix/var/nix/profiles/default/etc/profile.d/nix-daemon.sh ]; then
+  curl --proto '=https' --tlsv1.2 -sSfL https://nixos.org/nix/install | sh -s -- --daemon --yes
+fi
+# shellcheck source=/dev/null
+. /nix/var/nix/profiles/default/etc/profile.d/nix-daemon.sh
+
+# nix-darwin manages these files and aborts when they hold content it does not recognize.
+for f in /etc/bashrc /etc/zshrc /etc/zprofile /etc/nix/nix.conf; do
+  if [ -f "$f" ] && [ ! -L "$f" ]; then
+    sudo mv "$f" "$f.before-nix-darwin"
+  fi
+done
+
+# nix refuses to read a git repository that root does not own.
+if ! sudo grep -qsF "directory = $repo" /var/root/.gitconfig; then
+  printf '[safe]\n\tdirectory = %s\n' "$repo" | sudo tee -a /var/root/.gitconfig >/dev/null
+fi
+
+sudo nix --extra-experimental-features "nix-command flakes" \
+  run "$repo#darwin-rebuild" -- switch --impure --flake "$repo#mac"
+
+echo "=== nix-darwin installation complete ==="

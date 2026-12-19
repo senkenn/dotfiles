@@ -1,0 +1,6 @@
+[Unit]
+Description=Pull dotfiles and upgrade the Nix profile to its flake.lock
+
+[Service]
+Type=oneshot
+ExecStart=%h/.config/dotfiles-update/update.sh

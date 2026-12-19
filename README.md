@@ -16,5 +16,5 @@ cd dotfiles
 ## Install with Docker
 
 ```bash
-docker compose up -d && docker compose exec --user ubuntu app ./install.sh
+docker compose up -d && docker compose exec --user ubuntu -e XDG_RUNTIME_DIR=/run/user/1000 app ./install.sh
 ```

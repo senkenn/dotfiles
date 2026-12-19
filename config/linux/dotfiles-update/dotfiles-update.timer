@@ -1,0 +1,9 @@
+[Unit]
+Description=Monthly dotfiles update, after the update-flake workflow refreshes flake.lock on the 1st
+
+[Timer]
+OnCalendar=*-*-02 12:00:00
+Persistent=true
+
+[Install]
+WantedBy=timers.target

@@ -1,0 +1,64 @@
+name: update-flake
+
+on:
+  schedule:
+    - cron: "0 0 1 * *"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  update:
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: cachix/install-nix-action@v32
+        with:
+          github_access_token: ${{ secrets.GITHUB_TOKEN }}
+      - run: nix flake update
+      - name: Update apps pinned to GitHub releases
+        run: |
+          for pkg in clipy honyo; do
+            nix run nixpkgs#nix-update -- --flake --system aarch64-darwin "$pkg"
+          done
+      - run: nix build --no-link --impure .#darwinConfigurations.mac.system
+        env:
+          SUDO_USER: runner
+      - uses: actions/upload-artifact@v7
+        with:
+          name: updated
+          path: |
+            flake.lock
+            nix/pkgs/
+
+  build-linux:
+    needs: update
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/download-artifact@v8
+        with:
+          name: updated
+      - uses: cachix/install-nix-action@v32
+        with:
+          github_access_token: ${{ secrets.GITHUB_TOKEN }}
+      - run: nix build --no-link .#packages.x86_64-linux.default
+
+  commit:
+    needs: [update, build-linux]
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/download-artifact@v8
+        with:
+          name: updated
+      - run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add flake.lock nix/pkgs
+          git diff --cached --quiet && exit 0
+          git commit -m "chore(nix): update flake.lock and release-pinned apps"
+          git push
