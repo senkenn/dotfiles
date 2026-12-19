@@ -34,7 +34,8 @@ in
   system.activationScripts.preActivation.text = ''
     if [ ! -e ${launcherPath} ]; then
       mkdir -p ${dirOf launcherPath}
-      install -m 0755 -o root -g wheel ${launcher} ${launcherPath}
+      install -m 0755 -o root -g wheel ${launcher} ${launcherPath}.new
+      mv ${launcherPath}.new ${launcherPath}
     fi
   '';
 
