@@ -18,6 +18,7 @@ pkgs: with pkgs; [
   nodejs
   pnpm
   ripgrep
+  rustup
   terraform
   tmux
   trash-cli

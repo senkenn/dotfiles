@@ -13,7 +13,7 @@ bash "$HOME/dotfiles/install-scripts/linux/nix.sh"
 
 # shellcheck source=/dev/null
 . /nix/var/nix/profiles/default/etc/profile.d/nix-daemon.sh
-for c in claude fzf gcloud gh ghostty node nvim pnpm rg terraform uv; do
+for c in claude fzf gcloud gh ghostty node nvim pnpm rg rustup terraform uv xremap; do
   command -v "$c"
 done
 systemctl --user is-enabled dotfiles-update.timer
@@ -27,7 +27,7 @@ EOF
 chmod +x "$HOME/stub/notify-send"
 systemctl --user set-environment PATH="$HOME/stub:/usr/local/bin:/usr/bin:/bin"
 
-sed -i 's|\[ ghostty \]|[ ghostty hello ]|' "$HOME/dotfiles/nix/linux-packages.nix"
+sed -i 's|^  ghostty$|  ghostty\n  hello|' "$HOME/dotfiles/nix/linux-packages.nix"
 grep -q hello "$HOME/dotfiles/nix/linux-packages.nix"
 systemctl --user start dotfiles-update.service
 test -x "$HOME/.nix-profile/bin/hello"

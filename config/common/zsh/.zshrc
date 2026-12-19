@@ -1,6 +1,9 @@
 # シンボリックリンクを解決して、このファイルの実際のディレクトリを取得
 DOTFILES_ZSH_DIR="${${(%):-%x}:A:h}"
 
+# Where cargo install puts binaries; rustup itself comes from Nix.
+path+=("$HOME/.cargo/bin")
+
 #--------------------------------------------------------------#
 ##          Aliases                                           ##
 #--------------------------------------------------------------#

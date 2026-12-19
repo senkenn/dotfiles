@@ -5,6 +5,8 @@ set -euo pipefail
 # install pkg-config, fontconfig, ydotool(for my auto paste)
 sudo apt install pkg-config libfontconfig1-dev ydotool -y
 
+rustup default stable
+
 # install ringbaord
 git clone git@github.com:senkenn/clipboard-history.git -b ~/senkenn
 cd ~/senkenn/clipboard-history
