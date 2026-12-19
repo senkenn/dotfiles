@@ -13,6 +13,8 @@ cd dotfiles
 ./install.sh
 ```
 
+On macOS, the hourly update can replace the apps in `/Applications/Nix Apps` only with App Management. Grant it once: System Settings > Privacy & Security > App Management > +, press Cmd+Shift+G, and choose `/usr/local/libexec/dotfiles-update-launcher`.
+
 ## Install with Docker
 
 ```bash
