@@ -25,7 +25,7 @@ for config in "$dotfiles/config/common"/* "$dotfiles/config/$os"/*; do
   target="$HOME/.config/$(basename "$config")"
   [ -e "$target" ] || ln -s "$config" "$target"
 done
-for file in .zshenv .zprofile .zpreztorc .zlogin; do
+for file in .zshenv .zprofile .zpreztorc; do
   [ -e "$HOME/$file" ] || ln -s "$HOME/.config/zsh/$file" "$HOME/$file"
 done
 line="source $HOME/.config/zsh/.zshrc"

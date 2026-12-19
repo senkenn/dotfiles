@@ -1,7 +1,3 @@
-# powerlevel10k
-zinit ice depth=1
-zinit light romkatv/powerlevel10k
-
 # history with fzf
 function fzf-select-history() {
   BUFFER=$(history -n -r 1 | fzf --query "$LBUFFER")
