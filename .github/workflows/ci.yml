@@ -5,6 +5,11 @@ on:
   push:
     branches: [main]
 
+# A group holds only one waiting run, so commits on main each get their own group.
+concurrency:
+  group: ci-${{ github.event_name == 'pull_request' && github.ref || github.sha }}
+  cancel-in-progress: true
+
 permissions:
   contents: read
 
