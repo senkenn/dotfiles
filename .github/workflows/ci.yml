@@ -13,12 +13,19 @@ jobs:
     runs-on: macos-latest
     steps:
       - uses: actions/checkout@v7
+      - run: |
+          sudo mkdir -p /var/root/.config/nix
+          echo "access-tokens = github.com=${{ github.token }}" | sudo tee /var/root/.config/nix/nix.conf >/dev/null
       - run: tests/macos.sh
+      - run: sudo /run/current-system/sw/bin/nix config show access-tokens | grep -q '^github.com='
       # The update fetches main, which holds this change only once it is merged.
       - if: github.event_name == 'push'
         run: |
+          main=$(git ls-remote origin main | cut -f1)
           sudo /run/current-system/sw/bin/dotfiles-update
-          test "$(cat /var/db/dotfiles-update.rev)" = "$(git ls-remote origin main | cut -f1)"
+          test "$(cat /var/db/dotfiles-update.rev)" = "$main"
+      - if: failure() && github.event_name == 'push'
+        run: cat ~/Library/Logs/dotfiles-update.log
 
   linux:
     runs-on: ubuntu-latest

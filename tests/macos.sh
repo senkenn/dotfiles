@@ -12,7 +12,7 @@ install-scripts/macos/nix-darwin.sh
 
 # An empty HOME keeps the runner's own shell files out, leaving what nix-darwin puts in /etc.
 for c in adb claude gcloud gh nvim op psql rg terraform trash-put; do
-  path=$(HOME=$(mktemp -d) zsh -lc "command -v $c")
+  path=$(HOME=$(mktemp -d) zsh -lc "command -v $c" || true)
   [ "$path" = "/run/current-system/sw/bin/$c" ] || {
     echo "$c resolves to $path" >&2
     exit 1
