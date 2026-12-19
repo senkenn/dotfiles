@@ -1,12 +1,22 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-state="$HOME/.local/state/dotfiles-update.rev"
+state_dir="$HOME/.local/state"
+state="$state_dir/dotfiles-update.rev"
+failed_state="$state_dir/dotfiles-update.failed-rev"
+mkdir -p "$state_dir"
 
 notify() {
   notify-send "dotfiles update" "$1"
 }
-trap 'notify "Failed. See: journalctl --user -u dotfiles-update"' ERR
+# Retry every hour, but notify once per revision.
+on_error() {
+  if [ "${rev:-}" != "$(cat "$failed_state" 2>/dev/null)" ]; then
+    echo "${rev:-}" >"$failed_state"
+    notify "Failed. See: journalctl --user -u dotfiles-update"
+  fi
+}
+trap on_error ERR
 
 # Offline (for example just after boot) is not a failure; the next hourly run retries.
 if ! getent hosts github.com >/dev/null; then
@@ -22,6 +32,5 @@ nix=/nix/var/nix/profiles/default/bin/nix
 "$nix" profile upgrade --refresh --all
 "$nix" profile wipe-history --older-than 60d
 "$nix" store gc
-mkdir -p "$(dirname "$state")"
 echo "$rev" >"$state"
 notify "Updated."

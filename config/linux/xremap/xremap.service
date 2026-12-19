@@ -4,7 +4,7 @@ Description=Key Remapper
 [Service]
 Type=simple
 Restart=on-failure
-ExecStart=%h/.cargo/bin/xremap %h/.config/xremap/hotkey.yaml
+ExecStart=/home/senken/.cargo/bin/xremap /home/senken/.config/xremap/hotkey.yaml
 
 [Install]
 WantedBy=multi-user.target
