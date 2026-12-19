@@ -13,7 +13,7 @@ esac
 
 # Linux-specific base packages
 if [ "$OS" = "Linux" ]; then
-  sudo apt update && sudo apt install -y curl zsh openssh-client zip build-essential
+  sudo apt update && sudo apt install -y curl xz-utils zsh openssh-client zip build-essential
 fi
 
 # prezto
