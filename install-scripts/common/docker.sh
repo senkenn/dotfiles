@@ -14,6 +14,7 @@ elif [[ "$OSTYPE" == "linux-gnu"* ]]; then
   sudo chmod a+r /etc/apt/keyrings/docker.asc
 
   # Add the repository to Apt sources:
+  # shellcheck source=/dev/null
   echo \
     "deb [arch=$(dpkg --print-architecture) signed-by=/etc/apt/keyrings/docker.asc] https://download.docker.com/linux/ubuntu \
     $(. /etc/os-release && echo "${UBUNTU_CODENAME:-$VERSION_CODENAME}") stable" |
@@ -29,7 +30,6 @@ elif [[ "$OSTYPE" == "linux-gnu"* ]]; then
   # Enable Docker service
   sudo systemctl enable docker
   sudo systemctl start docker
-  newgrp docker
 else
   echo "Unsupported OS: $OSTYPE"
   exit 1

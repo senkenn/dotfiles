@@ -1,0 +1,69 @@
+name: ci
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  shellcheck:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - run: git ls-files -z '*.sh' | xargs -0 shellcheck
+
+  darwin:
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - id: cache
+        uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: ~/nix-cache
+          key: terraform-${{ runner.os }}-${{ hashFiles('flake.lock') }}
+      - run: |
+          sudo mkdir -p /var/root/.config/nix
+          sudo tee /var/root/.config/nix/nix.conf >/dev/null <<EOF
+          access-tokens = github.com=${{ github.token }}
+          extra-substituters = file://$HOME/nix-cache?trusted=1
+          EOF
+      - run: tests/macos.sh
+      - run: sudo /run/current-system/sw/bin/nix config show access-tokens | grep -q ' github.com='
+      # Terraform is unfree, so cache.nixos.org does not have it and every run would compile it.
+      - if: steps.cache.outputs.cache-hit != 'true'
+        run: |
+          sudo /run/current-system/sw/bin/nix copy --to "file://$HOME/nix-cache?compression=zstd" \
+            "$(dirname "$(dirname "$(readlink -f /run/current-system/sw/bin/terraform)")")"
+      - if: steps.cache.outputs.cache-hit != 'true'
+        uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: ~/nix-cache
+          key: ${{ steps.cache.outputs.cache-primary-key }}
+      # The update fetches main, which holds this change only once it is merged.
+      - if: github.event_name == 'push'
+        run: |
+          main=$(git ls-remote origin main | cut -f1)
+          sudo /run/current-system/sw/bin/dotfiles-update
+          test "$(cat /var/db/dotfiles-update.rev)" = "$main"
+      - if: failure() && github.event_name == 'push'
+        run: cat ~/Library/Logs/dotfiles-update.log
+
+  linux:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - id: cache
+        uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: .nix-cache
+          key: linux-builds-${{ runner.os }}-${{ hashFiles('flake.lock', 'nix/linux-packages.nix') }}
+      - run: tests/linux.sh
+      - if: steps.cache.outputs.cache-hit != 'true'
+        uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: .nix-cache
+          key: ${{ steps.cache.outputs.cache-primary-key }}

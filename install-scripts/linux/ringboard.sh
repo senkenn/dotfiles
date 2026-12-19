@@ -6,8 +6,9 @@ set -euo pipefail
 sudo apt install pkg-config libfontconfig1-dev ydotool -y
 
 # install ringbaord
-git clone git@github.com:senkenn/clipboard-history.git -b ~/senkenn
-cd ~/senkenn/clipboard-history
+repo="$HOME/senkenn/clipboard-history"
+[ -d "$repo" ] || git clone git@github.com:senkenn/clipboard-history.git "$repo"
+cd "$repo"
 ./install-with-cargo-systemd.sh
 cd egui
 cargo build --release --bin ringboard-egui --features "${XDG_SESSION_TYPE}",system-fonts
@@ -20,6 +21,7 @@ configure_ringboard_shortcut() {
     local entry_schema="org.gnome.settings-daemon.plugins.media-keys.custom-keybinding:${binding_path}"
     local shortcut_name="Ringboard Auto Paste"
     local shortcut_binding="<Super>v"
+    # shellcheck disable=SC2016 # The command substitution runs when the shortcut fires.
     local shortcut_command='/bin/sh -c "ps -p `cat /tmp/.ringboard/senken.egui-sleep 2> /dev/null` > /dev/null 2>&1 && exec rm -f /tmp/.ringboard/senken.egui-sleep || /home/senken/senkenn/clipboard-history/target/release/ringboard-auto-paste"'
 
     if ! command -v gsettings >/dev/null 2>&1; then
