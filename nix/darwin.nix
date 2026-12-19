@@ -1,0 +1,97 @@
+{
+  pkgs,
+  lib,
+  ...
+}:
+let
+  # Read at evaluation so this public repository names no account.
+  user =
+    let
+      sudoUser = builtins.getEnv "SUDO_USER";
+    in
+    if sudoUser != "" then sudoUser else throw "Run darwin-rebuild through sudo, with --impure.";
+  home = "/Users/${user}";
+
+  # Keyed by the .app bundle name.
+  loginApps = with pkgs; {
+    Clipy = clipy;
+    Honyo = honyo;
+    "Scroll Reverser" = scroll-reverser;
+  };
+in
+{
+  nixpkgs.hostPlatform = "aarch64-darwin";
+  nixpkgs.config.allowUnfreePredicate = import ./unfree.nix lib;
+
+  system.stateVersion = 6;
+  system.primaryUser = user;
+  users.users.${user}.home = home;
+
+  programs.zsh.loginShellInit = ''
+    if [ -z "$LANG" ]; then
+      export LANG=C.UTF-8
+    fi
+    # path_helper would put /usr/bin ahead of the Nix profiles.
+    for f in /etc/paths.d/*; do
+      while IFS= read -r p; do PATH="$PATH:$p"; done <"$f"
+    done
+  '';
+
+  # Prezto sets up the prompt and completion; nix-darwin's compinit would also ask about Homebrew's group-writable completion directory in every new shell.
+  programs.zsh.enableCompletion = false;
+  programs.zsh.enableBashCompletion = false;
+  programs.zsh.promptInit = "";
+
+  # Writing /etc/pam.d is refused with "Operation not permitted" on this Mac.
+  security.pam.services.sudo_local.enable = false;
+
+  nix.settings = {
+    experimental-features = [
+      "nix-command"
+      "flakes"
+    ];
+    trusted-users = [
+      "root"
+      user
+    ];
+  };
+
+  nix.gc = {
+    automatic = true;
+    options = "--delete-older-than 60d";
+  };
+  nix.optimise.automatic = true;
+
+  environment.systemPackages =
+    import ./common-packages.nix pkgs
+    ++ lib.attrValues loginApps
+    ++ (with pkgs; [
+      _1password-cli
+      android-tools
+      coreutils
+      ghostty-bin
+      postgresql
+      terminal-notifier
+      watch
+    ]);
+
+  services.neru = {
+    enable = true;
+    # An absolute path, not a store copy, so edits apply with `neru config reload`.
+    configFile = "${home}/.config/neru/config.toml";
+  };
+
+  launchd.user.agents = lib.mapAttrs' (
+    app: _:
+    lib.nameValuePair (lib.replaceStrings [ " " ] [ "" ] app) {
+      serviceConfig = {
+        ProgramArguments = [
+          "/usr/bin/open"
+          "-a"
+          "/Applications/Nix Apps/${app}.app"
+        ];
+        RunAtLoad = true;
+      };
+    }
+  ) loginApps;
+}

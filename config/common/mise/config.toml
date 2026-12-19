@@ -1,6 +1,0 @@
-[tools]
-claude-code = "latest"
-"github:trasta298/keifu" = "latest"
-node = "latest"
-pnpm = "latest"
-terraform = "latest"
