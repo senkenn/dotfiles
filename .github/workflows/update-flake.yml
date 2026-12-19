@@ -32,27 +32,29 @@ jobs:
   pull-request:
     needs: update
     runs-on: ubuntu-latest
-    permissions:
-      actions: write
-      contents: write
-      pull-requests: write
-    env:
-      GH_TOKEN: ${{ github.token }}
     steps:
+      # GITHUB_TOKEN would hold the pull request's CI runs until someone lets them run.
+      - id: app
+        uses: actions/create-github-app-token@acaece7d8da19e4b5d04e168913c70a76932682e # v3.5.0
+        with:
+          client-id: ${{ vars.DOTFILES_APP_CLIENT_ID }}
+          private-key: ${{ secrets.DOTFILES_APP_PRIVATE_KEY }}
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          token: ${{ steps.app.outputs.token }}
       - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         with:
           name: updated
-      - run: |
-          git config user.name "github-actions[bot]"
-          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+      - env:
+          GH_TOKEN: ${{ steps.app.outputs.token }}
+        run: |
+          git config user.name "${{ steps.app.outputs.app-slug }}[bot]"
+          git config user.email "371214044+${{ steps.app.outputs.app-slug }}[bot]@users.noreply.github.com"
           git switch -c update-flake
           git add flake.lock nix/own-packages
           git diff --cached --quiet && exit 0
           git commit -m "chore(nix): update flake.lock and release-pinned apps"
           git push --force origin update-flake
-          # A pull request opened with GITHUB_TOKEN starts no pull_request run.
-          gh workflow run ci.yml --ref update-flake
           if [ -z "$(gh pr list --head update-flake --state open --json number --jq '.[].number')" ]; then
             gh pr create --base main --head update-flake \
               --title "chore(nix): update flake.lock and release-pinned apps" \
