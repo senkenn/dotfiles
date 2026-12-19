@@ -35,8 +35,9 @@ let
       }
       # Retry every hour, but notify once per revision.
       on_error() {
-        if [ "''${rev:-}" != "$(cat ${failedState} 2>/dev/null)" ]; then
-          echo "''${rev:-}" >${failedState}
+        local key="''${rev:-lookup}"
+        if [ "$key" != "$(cat ${failedState} 2>/dev/null)" ]; then
+          echo "$key" >${failedState}
           notify "Failed. Click to open the log."
         fi
       }

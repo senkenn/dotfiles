@@ -20,6 +20,8 @@ jobs:
           github_access_token: ${{ secrets.GITHUB_TOKEN }}
       - run: nix flake update
       - name: Update apps pinned to GitHub releases
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
           for pkg in clipy honyo; do
             nix run nixpkgs#nix-update -- --flake --system aarch64-darwin "$pkg"

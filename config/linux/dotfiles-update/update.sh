@@ -11,8 +11,9 @@ notify() {
 }
 # Retry every hour, but notify once per revision.
 on_error() {
-  if [ "${rev:-}" != "$(cat "$failed_state" 2>/dev/null)" ]; then
-    echo "${rev:-}" >"$failed_state"
+  local key="${rev:-lookup}"
+  if [ "$key" != "$(cat "$failed_state" 2>/dev/null)" ]; then
+    echo "$key" >"$failed_state"
     notify "Failed. See: journalctl --user -u dotfiles-update"
   fi
 }
