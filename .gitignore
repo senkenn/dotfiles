@@ -1,4 +1,3 @@
 **/automatic_backups/
 .DS_Store
 .nix-cache/
-config/common/tmux/plugins/
