@@ -26,6 +26,7 @@ let
       pkgs.terminal-notifier
     ];
     text = ''
+      set -E
       exec >>${updateLog} 2>&1
 
       notify() {

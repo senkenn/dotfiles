@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-set -euo pipefail
+set -Eeuo pipefail
 
 state_dir="$HOME/.local/state"
 state="$state_dir/dotfiles-update.rev"

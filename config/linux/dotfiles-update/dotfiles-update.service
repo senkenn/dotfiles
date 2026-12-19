@@ -1,5 +1,5 @@
 [Unit]
-Description=Pull dotfiles and upgrade the Nix profile to its flake.lock
+Description=Upgrade the Nix profile when dotfiles main has moved
 
 [Service]
 Type=oneshot
