@@ -32,7 +32,7 @@ in
 {
   environment.systemPackages = [ dotfilesUpdate ];
 
-  # Copied once and never replaced: the App Management grant is tied to this file's code hash,
+  # Copied once and never replaced: the Full Disk Access grant is tied to this file's code hash,
   # which every rebuild of the launcher changes.
   system.activationScripts.preActivation.text = ''
     if [ ! -e ${launcherPath} ]; then

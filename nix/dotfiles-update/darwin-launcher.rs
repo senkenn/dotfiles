@@ -1,7 +1,7 @@
 use std::process::{exit, Command};
 
-// macOS holds this process, not the update it starts, responsible for the update's App Management
-// access, so the update runs as a child instead of replacing this process.
+// macOS holds this process, not the update it starts, responsible for the update's file access,
+// so the update runs as a child instead of replacing this process.
 fn main() {
     let status = Command::new("/run/current-system/sw/bin/dotfiles-update")
         .status()
