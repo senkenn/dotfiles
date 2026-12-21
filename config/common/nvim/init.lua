@@ -6,6 +6,8 @@ vim.opt.shiftwidth = 2
 -- 行番号表示
 vim.opt.number = true
 
+vim.opt.clipboard = 'unnamedplus'
+
 -- プロジェクトローカル設定を許可
 vim.opt.exrc = true
 
