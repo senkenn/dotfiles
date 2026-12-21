@@ -17,7 +17,7 @@ Home Manager links the config files into the checkout that `install.sh` last ran
 
 Home Manager owns `~/.zshrc`. Put lines for one machine only, such as secrets, in `~/.zshrc.local`, which `~/.zshrc` reads last.
 
-On macOS, the hourly update can replace the apps in `/Applications/Nix Apps` only with App Management. Grant it once: System Settings > Privacy & Security > App Management > +, press Cmd+Shift+G, and choose `/usr/local/libexec/dotfiles-update-launcher`. Running `darwin-rebuild` from a terminal without App Management resets every App Management grant; the update then notifies you to grant it again.
+On macOS, the hourly update can replace the apps in `/Applications/Nix Apps` only with Full Disk Access. Grant it once: System Settings > Privacy & Security > Full Disk Access > +, press Cmd+Shift+G, and choose `/usr/local/libexec/dotfiles-update-launcher`.
 
 ## Install with Docker
 

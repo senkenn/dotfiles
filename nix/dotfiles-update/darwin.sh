@@ -16,9 +16,8 @@ on_error() {
   local key="${rev:-lookup}"
   if [ "$key" != "$(cat "$failed_state" 2>/dev/null)" ]; then
     echo "$key" >"$failed_state"
-    # A darwin-rebuild run from a terminal without App Management resets every App Management grant.
     if tail -n 20 "$log" | grep -q 'permission denied when trying to update apps'; then
-      notify "Failed. Grant $DOTFILES_LAUNCHER App Management again in Privacy & Security."
+      notify "Failed. Grant $DOTFILES_LAUNCHER Full Disk Access in Privacy & Security."
     else
       notify "Failed. Click to open the log."
     fi
