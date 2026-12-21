@@ -1,6 +1,0 @@
-[Unit]
-Description=Upgrade the Nix profile when dotfiles main has moved
-
-[Service]
-Type=oneshot
-ExecStart=%h/.nix-profile/bin/dotfiles-update

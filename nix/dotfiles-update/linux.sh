@@ -30,10 +30,12 @@ if [ "$rev" = "$(cat "$state" 2>/dev/null)" ]; then
   exit 0
 fi
 
-nix=/nix/var/nix/profiles/default/bin/nix
-"$nix" profile upgrade --refresh --all
-"$nix" profile wipe-history --older-than 60d
-"$nix" store gc
+# home-manager runs nix from PATH, which a systemd user service does not have.
+PATH="/nix/var/nix/profiles/default/bin:$PATH"
+home-manager switch --impure --flake "github:senkenn/dotfiles/$rev#linux"
+home-manager expire-generations "-60 days"
+nix profile wipe-history --older-than 60d
+nix store gc
 echo "$rev" >"$state"
 rm -f "$failed_state"
 notify "Updated."
