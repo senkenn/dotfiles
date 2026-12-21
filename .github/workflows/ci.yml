@@ -51,7 +51,7 @@ jobs:
       - if: github.event_name == 'push'
         run: |
           main=$(git ls-remote origin main | cut -f1)
-          sudo /run/current-system/sw/bin/dotfiles-update
+          sudo /usr/local/libexec/dotfiles-update-launcher
           test "$(cat /var/db/dotfiles-update.rev)" = "$main"
       - if: failure() && github.event_name == 'push'
         run: cat ~/Library/Logs/dotfiles-update.log
