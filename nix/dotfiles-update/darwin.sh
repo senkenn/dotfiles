@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 set -Eeuo pipefail
 
-log="/Users/$DOTFILES_USER/Library/Logs/dotfiles-update.log"
+log=/var/log/dotfiles-update.log
 state=/var/db/dotfiles-update.rev
 failed_state=/var/db/dotfiles-update.failed-rev
 
@@ -24,6 +24,9 @@ on_error() {
   fi
 }
 trap on_error ERR
+
+trimmed=$(tail -n 1000 "$log")
+echo "$trimmed" >"$log"
 
 # Apps without a Developer ID lose their privacy permissions when their binary changes.
 adhoc_apps() {

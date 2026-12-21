@@ -54,7 +54,7 @@ jobs:
           sudo /usr/local/libexec/dotfiles-update-launcher
           test "$(cat /var/db/dotfiles-update.rev)" = "$main"
       - if: failure() && github.event_name == 'push'
-        run: cat ~/Library/Logs/dotfiles-update.log
+        run: cat /var/log/dotfiles-update.log
 
   linux:
     runs-on: ubuntu-latest
