@@ -97,26 +97,17 @@ in
     configFile = "${config.home-manager.users.${user}.dotfiles.path}/config/macos/neru/config.toml";
   };
 
-  launchd.user.agents =
-    lib.mapAttrs' (
-      app: _:
-      lib.nameValuePair (lib.replaceStrings [ " " ] [ "" ] app) {
-        serviceConfig = {
-          ProgramArguments = [
-            "/usr/bin/open"
-            "-a"
-            "/Applications/Nix Apps/${app}.app"
-          ];
-          RunAtLoad = true;
-        };
-      }
-    ) loginApps
-    // {
-      display-idle-off.serviceConfig = {
-        ProgramArguments = [ "${pkgs.display-idle-off}/bin/display-idle-off" ];
-        KeepAlive = true;
+  launchd.user.agents = lib.mapAttrs' (
+    app: _:
+    lib.nameValuePair (lib.replaceStrings [ " " ] [ "" ] app) {
+      serviceConfig = {
+        ProgramArguments = [
+          "/usr/bin/open"
+          "-a"
+          "/Applications/Nix Apps/${app}.app"
+        ];
         RunAtLoad = true;
-        StandardErrorPath = "/tmp/display-idle-off.err";
       };
-    };
+    }
+  ) loginApps;
 }
