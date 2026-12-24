@@ -5,6 +5,7 @@ pkgs: with pkgs; [
   ffmpeg
   fzf
   gh
+  git-lfs
   gitui
   go
   (google-cloud-sdk.withExtraComponents [
