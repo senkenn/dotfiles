@@ -8,8 +8,9 @@ failed_state=/var/db/dotfiles-update.failed-rev
 exec >>"$log" 2>&1
 
 notify() {
-  launchctl asuser "$(id -u "$DOTFILES_USER")" sudo -u "$DOTFILES_USER" \
-    terminal-notifier -title "dotfiles update" -message "$1" -open "file://$log"
+  timeout 30 launchctl asuser "$(id -u "$DOTFILES_USER")" sudo -u "$DOTFILES_USER" \
+    terminal-notifier -title "dotfiles update" -message "$1" -open "file://$log" ||
+    echo "Could not show the notification: $1"
 }
 # Retry every hour, but notify once per revision.
 on_error() {
