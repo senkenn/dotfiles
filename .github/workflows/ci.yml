@@ -49,6 +49,7 @@ jobs:
           key: ${{ steps.cache.outputs.cache-primary-key }}
       # The update fetches main, which holds this change only once it is merged.
       - if: github.event_name == 'push'
+        timeout-minutes: 15
         run: |
           main=$(git ls-remote origin main | cut -f1)
           sudo /usr/local/libexec/dotfiles-update-launcher
