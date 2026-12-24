@@ -15,7 +15,7 @@ bash "$repo/nix/install/linux.sh"
 
 # shellcheck source=/dev/null
 . /nix/var/nix/profiles/default/etc/profile.d/nix-daemon.sh
-for c in claude fzf gcloud gh ghostty home-manager node nvim pnpm rg rustup terraform uv xremap; do
+for c in claude fzf gcloud gh git-lfs ghostty home-manager node nvim pnpm rg rustup terraform uv xremap; do
   command -v "$c"
 done
 systemctl --user is-enabled dotfiles-update.timer
