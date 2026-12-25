@@ -35,7 +35,9 @@ in
   config = {
     home.stateVersion = "26.11";
 
-    xdg.configFile = configDirs "common" // configDirs os;
+    xdg.configFile = configDirs "common" // configDirs os // {
+      "gh/config.yml".enable = false;
+    };
 
     home.file =
       lib.genAttrs [ ".zshenv" ".zprofile" ".zpreztorc" ] (file: link "config/common/zsh/${file}")
@@ -48,6 +50,16 @@ in
           fi
         '';
       };
+
+    programs.gh = {
+      enable = true;
+      extensions = with pkgs; [
+        gh-actions-lock
+        gh-markdown-preview
+        gh-poi
+        gh-stack
+      ];
+    };
 
     # ~/.gitconfig stays the user's own file, where `git config --global` writes.
     # The include from an earlier checkout location is replaced, so moving the checkout leaves one.
