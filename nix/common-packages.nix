@@ -4,7 +4,6 @@ pkgs: with pkgs; [
   direnv
   ffmpeg
   fzf
-  gh
   git-lfs
   gitui
   go

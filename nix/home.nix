@@ -49,6 +49,20 @@ in
         '';
       };
 
+    programs.gh = {
+      enable = true;
+      extensions = with pkgs; [
+        gh-actions-lock
+        gh-markdown-preview
+        gh-poi
+        gh-stack
+      ];
+      settings = {
+        git_protocol = "https";
+        aliases.co = "pr checkout";
+      };
+    };
+
     # ~/.gitconfig stays the user's own file, where `git config --global` writes.
     # The include from an earlier checkout location is replaced, so moving the checkout leaves one.
     home.activation.gitInclude = lib.hm.dag.entryAfter [ "writeBoundary" ] ''

@@ -18,6 +18,9 @@ bash "$repo/nix/install/linux.sh"
 for c in claude fzf gcloud gh git-lfs ghostty home-manager node nvim pnpm rg rustup terraform uv xremap; do
   command -v "$c"
 done
+for e in actions-lock markdown-preview poi stack; do
+  gh "$e" --help >/dev/null
+done
 systemctl --user is-enabled dotfiles-update.timer
 
 test "$(readlink -f "$HOME/.config/zsh")" = "$repo/config/common/zsh"
