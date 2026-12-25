@@ -35,7 +35,9 @@ in
   config = {
     home.stateVersion = "26.11";
 
-    xdg.configFile = configDirs "common" // configDirs os;
+    xdg.configFile = configDirs "common" // configDirs os // {
+      "gh/config.yml".enable = false;
+    };
 
     home.file =
       lib.genAttrs [ ".zshenv" ".zprofile" ".zpreztorc" ] (file: link "config/common/zsh/${file}")
@@ -57,10 +59,6 @@ in
         gh-poi
         gh-stack
       ];
-      settings = {
-        git_protocol = "https";
-        aliases.co = "pr checkout";
-      };
     };
 
     # ~/.gitconfig stays the user's own file, where `git config --global` writes.
