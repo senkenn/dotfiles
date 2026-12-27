@@ -19,6 +19,17 @@ let
     Honyo = honyo;
     "Scroll Reverser" = scroll-reverser;
   };
+
+  btHandoff = pkgs.writeShellApplication {
+    name = "bt-handoff";
+    runtimeInputs = [ pkgs.blueutil ];
+    text = ''
+      trap 'blueutil --power 1' EXIT
+      blueutil --power 0
+      echo "Bluetooth is off for 30 seconds. Connect from the phone now (Ctrl+C turns it back on early)."
+      sleep 30
+    '';
+  };
 in
 {
   nixpkgs.hostPlatform = "aarch64-darwin";
@@ -84,6 +95,7 @@ in
     ++ (with pkgs; [
       _1password-cli
       android-tools
+      btHandoff
       coreutils
       ghostty-bin
       postgresql
