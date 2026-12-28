@@ -30,6 +30,7 @@ done
 for app in Clipy Ghostty Honyo Neru "Scroll Reverser"; do
   test -d "/Applications/Nix Apps/$app.app"
 done
+codesign --verify --deep --strict "/Library/Input Methods/azooKeyMac.app"
 sudo launchctl print system/org.nixos.dotfiles-update >/dev/null
 for agent in Clipy Honyo ScrollReverser neru; do
   launchctl print "gui/$(id -u)/org.nixos.$agent" >/dev/null

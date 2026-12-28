@@ -109,6 +109,11 @@ in
     configFile = "${config.home-manager.users.${user}.dotfiles.path}/config/macos/neru/config.toml";
   };
 
+  system.activationScripts.postActivation.text = ''
+    ${lib.getExe pkgs.rsync} --archive --checksum --delete --chmod=-w --no-group --no-owner \
+      "${pkgs.azookey}/Library/Input Methods/azooKeyMac.app" "/Library/Input Methods/"
+  '';
+
   launchd.user.agents = lib.mapAttrs' (
     app: _:
     lib.nameValuePair (lib.replaceStrings [ " " ] [ "" ] app) {
