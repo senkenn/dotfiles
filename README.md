@@ -21,6 +21,13 @@ On macOS, the hourly update can replace the apps in `/Applications/Nix Apps` onl
 
 The macOS setup builds `senkenn-ime` from a private repository, so `~/.ssh/id_ed25519` must be able to read it. CI reads it with the `SENKENN_IME_DEPLOY_KEY` secret, a read-only deploy key. The monthly update skips `clipboard-manager` and `senkenn-ime`; bump them with `nix flake update clipboard-manager senkenn-ime`.
 
+### New Mac
+
+1. Put an SSH key that can read `senkenn-ime` at `~/.ssh/id_ed25519`, then run `./install.sh`. It skips SenkennIME because its model is missing.
+2. Fetch the model as described in the `senkenn-ime` README.
+3. Run `./install.sh` again to install SenkennIME.
+4. In System Settings, allow Clipboard Manager under Privacy & Security > System & App Protection Override, and add SenkennIME under Keyboard > Input Sources.
+
 ## Install with Docker
 
 ```bash
