@@ -39,6 +39,12 @@ adhoc_apps() {
   done
 }
 
+app_versions() {
+  home_packages=$(nix-store --query --references "$(readlink -f "/etc/profiles/per-user/$DOTFILES_USER")")
+  nix-store --query --references /run/current-system "$(readlink -f /run/current-system/sw)" "$home_packages" |
+    cut -d- -f2- | sed -E 's/-(bin|info|man|terminfo)$//' | grep -v ^darwin- | sort -u
+}
+
 # Offline (for example just after wake) is not a failure; the next hourly run retries.
 if ! /usr/sbin/scutil -r github.com | grep -q ^Reachable; then
   exit 0
@@ -51,12 +57,17 @@ if [ "$rev" = "$(cat "$state" 2>/dev/null)" ]; then
 fi
 echo "--- $(date) $rev"
 before=$(adhoc_apps)
+versions_before=$(app_versions)
 SUDO_USER="$DOTFILES_USER" darwin-rebuild switch --impure --flake "github:senkenn/dotfiles/$rev#mac"
 echo "$rev" >"$state"
 rm -f "$failed_state"
+updated=$(comm -13 <(echo "$versions_before") <(app_versions))
+count=$(grep -c . <<<"$updated" || true)
+echo "$count updated"
+echo "$updated"
 regrant=$(comm -13 <(echo "$before") <(adhoc_apps) | cut -d' ' -f1 | paste -s -d, -)
 if [ -n "$regrant" ]; then
-  notify "Updated. Grant $regrant its permissions again in Privacy & Security."
+  notify "$count updated. Grant $regrant its permissions again in Privacy & Security."
 else
-  notify "Updated. Click to open the log."
+  notify "$count updated. Click to open the log."
 fi

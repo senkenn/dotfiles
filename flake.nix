@@ -67,8 +67,12 @@
               neru.overlays.default
               overlay
               (final: _: {
-                clipboard-manager = final.callPackage "${clipboard-manager}/package.nix" { };
-                senkenn-ime = final.callPackage "${senkenn-ime}/package.nix" { commit = senkenn-ime.shortRev; };
+                clipboard-manager = (final.callPackage "${clipboard-manager}/package.nix" { }).overrideAttrs {
+                  version = clipboard-manager.shortRev;
+                };
+                senkenn-ime =
+                  (final.callPackage "${senkenn-ime}/package.nix" { commit = senkenn-ime.shortRev; }).overrideAttrs
+                    { version = senkenn-ime.shortRev; };
               })
             ];
             system.configurationRevision = self.rev or self.dirtyRev or null;
