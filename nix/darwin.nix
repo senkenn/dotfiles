@@ -15,7 +15,6 @@ let
 
   # Keyed by the .app bundle name.
   loginApps = with pkgs; {
-    Clipy = clipy;
     Honyo = honyo;
     "Scroll Reverser" = scroll-reverser;
   };

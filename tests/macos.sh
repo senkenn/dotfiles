@@ -27,12 +27,12 @@ for e in actions-lock markdown-preview poi stack; do
   "$gh" "$e" --help >/dev/null
 done
 
-for app in Clipy Ghostty Honyo Neru "Scroll Reverser"; do
+for app in Ghostty Honyo Neru "Scroll Reverser"; do
   test -d "/Applications/Nix Apps/$app.app"
 done
 codesign --verify --deep --strict "/Library/Input Methods/azooKeyMac.app"
 sudo launchctl print system/org.nixos.dotfiles-update >/dev/null
-for agent in Clipy Honyo ScrollReverser neru; do
+for agent in Honyo ScrollReverser neru; do
   launchctl print "gui/$(id -u)/org.nixos.$agent" >/dev/null
 done
 test "$(readlink -f "$HOME/.config/zsh")" = "$PWD/config/common/zsh"
