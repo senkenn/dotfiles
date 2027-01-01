@@ -3,7 +3,7 @@
 ## Download
 
 ```bash
-git clone git@github.com:senkenn/dotfiles.git
+git clone https://github.com/senkenn/dotfiles.git
 cd dotfiles
 ```
 
@@ -23,10 +23,10 @@ The macOS setup builds `senkenn-ime` from a private repository, so `~/.ssh/id_ed
 
 ### New Mac
 
-1. Put an SSH key that can read `senkenn-ime` at `~/.ssh/id_ed25519`, then run `./install.sh`. It skips SenkennIME because its model is missing.
-2. Fetch the model as described in the `senkenn-ime` README.
-3. Run `./install.sh` again to install SenkennIME.
-4. In System Settings, allow Clipboard Manager under Privacy & Security > System & App Protection Override, and add SenkennIME under Keyboard > Input Sources.
+1. Run `./install.sh`. The first run asks for the Mac's password, installs Nix, then asks for the SenkennIME model key and a GitHub login in the browser. After "No more questions", it needs nobody until it is done.
+2. In System Settings, allow Clipboard Manager under Privacy & Security > System & App Protection Override, and add SenkennIME under Keyboard > Input Sources.
+
+Later runs ask only for the password.
 
 ## Install with Docker
 
