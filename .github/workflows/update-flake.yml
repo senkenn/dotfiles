@@ -35,7 +35,7 @@ jobs:
     steps:
       # GITHUB_TOKEN would hold the pull request's CI runs until someone lets them run.
       - id: app
-        uses: actions/create-github-app-token@v3.4.0
+        uses: actions/create-github-app-token@v3.5.0
         with:
           client-id: ${{ vars.DOTFILES_APP_CLIENT_ID }}
           private-key: ${{ secrets.DOTFILES_APP_PRIVATE_KEY }}
