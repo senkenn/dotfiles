@@ -15,6 +15,14 @@
       url = "github:nix-community/home-manager";
       inputs.nixpkgs.follows = "nixpkgs";
     };
+    clipboard-manager = {
+      url = "github:senkenn/clipboard-manager";
+      flake = false;
+    };
+    senkenn-ime = {
+      url = "git+ssh://git@github.com/senkenn/senkenn-ime";
+      flake = false;
+    };
   };
 
   outputs =
@@ -24,6 +32,8 @@
       nix-darwin,
       neru,
       home-manager,
+      clipboard-manager,
+      senkenn-ime,
     }:
     let
       linuxSystems = [
@@ -56,6 +66,10 @@
             nixpkgs.overlays = [
               neru.overlays.default
               overlay
+              (final: _: {
+                clipboard-manager = final.callPackage "${clipboard-manager}/package.nix" { };
+                senkenn-ime = final.callPackage "${senkenn-ime}/package.nix" { commit = senkenn-ime.shortRev; };
+              })
             ];
             system.configurationRevision = self.rev or self.dirtyRev or null;
           }

@@ -1,5 +1,6 @@
 { config, pkgs, ... }:
 let
+  home = config.users.users.${config.system.primaryUser}.home;
   dotfilesUpdate = pkgs.writeShellApplication {
     name = "dotfiles-update";
     runtimeInputs = [
@@ -12,6 +13,7 @@ let
     runtimeEnv = {
       DOTFILES_USER = config.system.primaryUser;
       DOTFILES_LAUNCHER = launcherPath;
+      GIT_SSH_COMMAND = "/usr/bin/ssh -i ${home}/.ssh/id_ed25519 -o UserKnownHostsFile=${home}/.ssh/known_hosts";
     };
     text = builtins.readFile ./darwin.sh;
   };

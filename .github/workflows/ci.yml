@@ -35,6 +35,13 @@ jobs:
           access-tokens = github.com=${{ github.token }}
           extra-substituters = file://$HOME/nix-cache?trusted=1
           EOF
+      - run: |
+          mkdir -p ~/.ssh
+          (umask 077 && echo "$KEY" >~/.ssh/id_ed25519)
+          gh api meta --jq '.ssh_keys[] | "github.com " + .' >>~/.ssh/known_hosts
+        env:
+          KEY: ${{ secrets.SENKENN_IME_DEPLOY_KEY }}
+          GH_TOKEN: ${{ github.token }}
       - run: tests/macos.sh
       - run: sudo /run/current-system/sw/bin/nix config show access-tokens | grep -q ' github.com='
       # Terraform is unfree, so cache.nixos.org does not have it and every run would compile it.

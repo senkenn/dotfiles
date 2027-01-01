@@ -111,6 +111,11 @@ in
   system.activationScripts.postActivation.text = ''
     ${lib.getExe pkgs.rsync} --archive --checksum --delete --chmod=-w --no-group --no-owner \
       "${pkgs.azookey}/Library/Input Methods/azooKeyMac.app" "/Library/Input Methods/"
+    for installer in \
+      ${pkgs.clipboard-manager}/libexec/clipboard-manager/install-from-nix.sh \
+      ${pkgs.senkenn-ime}/libexec/senkenn-ime/install-from-nix.sh; do
+      launchctl asuser "$(id -u ${user})" sudo -u ${user} --set-home /bin/sh "$installer"
+    done
   '';
 
   launchd.user.agents = lib.mapAttrs' (

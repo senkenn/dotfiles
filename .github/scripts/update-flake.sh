@@ -5,7 +5,7 @@ set -euo pipefail
 cd "$(dirname "$0")/../.."
 cutoff=$(jq -nr 'now - 7 * 86400 | todate')
 
-for input in $(jq -r '.nodes.root.inputs | keys[]' flake.lock); do
+for input in $(jq -r '.nodes as $n | $n.root.inputs | to_entries[] | select($n[.value].flake != false) | .key' flake.lock); do
   original=$(jq -c --arg i "$input" '.nodes[.nodes.root.inputs[$i]].original' flake.lock)
   repo=$(jq -r '"\(.owner)/\(.repo)"' <<<"$original")
   ref=$(jq -r '.ref // empty' <<<"$original")

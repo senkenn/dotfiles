@@ -31,7 +31,7 @@ if ! sudo grep -qsF "directory = $repo" /var/root/.gitconfig; then
   printf '[safe]\n\tdirectory = %s\n' "$repo" | sudo tee -a /var/root/.gitconfig >/dev/null
 fi
 
-sudo nix --extra-experimental-features "nix-command flakes" \
+sudo GIT_SSH_COMMAND="/usr/bin/ssh -i $HOME/.ssh/id_ed25519 -o UserKnownHostsFile=$HOME/.ssh/known_hosts" nix --extra-experimental-features "nix-command flakes" \
   run "$repo#darwin-rebuild" -- switch --impure --flake "$repo#mac"
 trap - ERR
 

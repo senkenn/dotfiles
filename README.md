@@ -19,6 +19,8 @@ Home Manager owns `~/.zshrc`. Put lines for one machine only, such as secrets, i
 
 On macOS, the hourly update can replace the apps in `/Applications/Nix Apps` only with Full Disk Access. Grant it once: System Settings > Privacy & Security > Full Disk Access > +, press Cmd+Shift+G, and choose `/usr/local/libexec/dotfiles-update-launcher`.
 
+The macOS setup builds `senkenn-ime` from a private repository, so `~/.ssh/id_ed25519` must be able to read it. CI reads it with the `SENKENN_IME_DEPLOY_KEY` secret, a read-only deploy key. The monthly update skips `clipboard-manager` and `senkenn-ime`; bump them with `nix flake update clipboard-manager senkenn-ime`.
+
 ## Install with Docker
 
 ```bash
