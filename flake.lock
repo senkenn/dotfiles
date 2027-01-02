@@ -106,11 +106,11 @@
     "senkenn-ime": {
       "flake": false,
       "locked": {
-        "lastModified": 1798794392,
-        "narHash": "sha256-dmHa/Idv+iFn/jAJ81vBdCrwFWTLeLWwbLafBDYpm7w=",
+        "lastModified": 1798875698,
+        "narHash": "sha256-1ryZUd13uHzqaf3loqLHmoqO+BMCgESvLO3Urw4KbxU=",
         "ref": "refs/heads/main",
-        "rev": "dfad35edb96c54cc28f9e47d628137546cd55f05",
-        "revCount": 22,
+        "rev": "4d8fbbf4a32a86da9aed50d64c814da7e068f2af",
+        "revCount": 23,
         "type": "git",
         "url": "ssh://git@github.com/senkenn/senkenn-ime"
       },
